@@ -133,13 +133,16 @@ function renderGallery(config) {
   });
 }
 
-export function renderPage(config, status) {
+// 차수에 따라 달라지는 부분만. 서버 응답이 오면 다시 부른다.
+export function applyStatus(status) {
+  const wave2 = status.wave !== 1;
   document.body.dataset.wave = String(status.wave);
-  if (status.wave !== 1) {
-    document.getElementById('ways-tag').textContent = 'EXHIBITION';
-    document.getElementById('ways-title').textContent = '결혼전시로 초대합니다';
-  }
+  document.getElementById('ways-tag').textContent = wave2 ? 'EXHIBITION' : 'TWO WAYS';
+  document.getElementById('ways-title').textContent = wave2 ? '결혼전시로 초대합니다' : '이날은 두 가지로 함께하실 수 있어요';
+}
 
+// 서버를 기다리지 않고 바로 그린다(Apps Script 첫 응답은 몇 초 걸릴 수 있다).
+export function renderPage(config) {
   document.querySelectorAll('[data-bind]').forEach((e) => { e.textContent = pick(config, e.dataset.bind) ?? ''; });
   document.querySelectorAll('img[data-src]').forEach((e) => { e.src = pick(config, e.dataset.src); });
 

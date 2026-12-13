@@ -51,6 +51,7 @@ export function monthGrid(year, month) {
 }
 
 const FIELD_MESSAGE = {
+  attend: '어떻게 함께하실지 골라 주세요.',
   side: '신랑측·신부측을 골라 주세요.',
   name: '성함을 적어 주세요.',
   count: '인원은 1~10명으로 적어 주세요.',
@@ -69,4 +70,30 @@ export function reasonMessage(reason, wave, field) {
   if (reason === 'closed') return wave === 1 ? '공연 회신은 2월 24일까지였어요. 결혼전시로 함께해 주시겠어요?' : CHECK_AGAIN;
   if (reason === 'invalid') return FIELD_MESSAGE[field] || CHECK_AGAIN;
   return CHECK_AGAIN;
+}
+
+// 팝업 선택지: 이미 공연을 고른 1차 손님은 공연이 닫혀도 공연 버튼을 남겨 인원 줄이기·식사 고치기를 할 수 있게 한다.
+export function popupChoices(status, previousAttend) {
+  const choices = choicesFor(status);
+  if (status.wave === 1 && previousAttend === 'performance' && !choices.includes('performance')) {
+    return ['performance', ...choices];
+  }
+  return choices;
+}
+
+// 인원을 바꿨을 때 식사 인원: 손대지 않았으면 따라가고, 손댔으면 인원을 넘지 않게만 줄인다.
+export function nextMealCount({ mealCount, mealTouched }, newCount) {
+  return mealTouched ? Math.min(mealCount, newCount) : newCount;
+}
+
+// 보내기 전에 빠지거나 틀린 칸. 없으면 null.
+export function missingField(form) {
+  if (!form.attend) return 'attend';
+  const fields = fieldsFor(form.attend);
+  if (!form.side) return 'side';
+  if (!String(form.name || '').trim()) return 'name';
+  if (fields.includes('entryTime') && !form.entryTime) return 'entryTime';
+  if (fields.includes('meal') && typeof form.meal !== 'boolean') return 'meal';
+  if (fields.includes('phone') && form.phone && !/^[0-9-]{9,15}$/.test(form.phone)) return 'phone';
+  return null;
 }
