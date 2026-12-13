@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { choicesFor, fieldsFor, toPayload, daysUntil, monthGrid, reasonMessage } from '../site/js/rules.js';
+import { ATTEND_LABEL, choicesFor, fieldsFor, toPayload, daysUntil, monthGrid, reasonMessage } from '../site/js/rules.js';
 
 test('choicesFor: 1차·열림만 세 갈래', () => {
   assert.deepEqual(choicesFor({ wave: 1, performanceOpen: true }), ['performance', 'exhibition', 'absent']);
@@ -9,10 +9,14 @@ test('choicesFor: 1차·열림만 세 갈래', () => {
   assert.deepEqual(choicesFor({ wave: 2, performanceOpen: false }), ['exhibition', 'absent']);
 });
 
-test('fieldsFor: 참석마다 펼칠 칸', () => {
-  assert.deepEqual(fieldsFor('performance'), ['side', 'name', 'count', 'meal', 'mealCount', 'phone']);
-  assert.deepEqual(fieldsFor('exhibition'), ['side', 'name', 'count', 'entryTime', 'meal', 'mealCount', 'phone']);
+test('fieldsFor: 레퍼런스처럼 측 → 입장 시각 → 성함 → 전화 → 식사 → 인원 순, 식사 인원은 따로 묻지 않음', () => {
+  assert.deepEqual(fieldsFor('performance'), ['side', 'name', 'phone', 'meal', 'count']);
+  assert.deepEqual(fieldsFor('exhibition'), ['side', 'entryTime', 'name', 'phone', 'meal', 'count']);
   assert.deepEqual(fieldsFor('absent'), ['side', 'name']);
+});
+
+test('ATTEND_LABEL: 불참은 짧게 "불참석"', () => {
+  assert.equal(ATTEND_LABEL.absent, '불참석');
 });
 
 test('toPayload: 불참이면 인원·식사·입장 시각을 버림', () => {
@@ -20,12 +24,18 @@ test('toPayload: 불참이면 인원·식사·입장 시각을 버림', () => {
   assert.deepEqual(p, { action: 'rsvp', key: 'KEY', respondentId: 'resp-12345678', attend: 'absent', side: 'groom', name: '김' });
 });
 
+test('toPayload: 식사하면 식사 인원은 본인 포함 인원 전체', () => {
+  const p = toPayload({ attend: 'performance', side: 'bride', name: '이', count: '4', meal: true, phone: '' }, 'resp-12345678', '');
+  assert.equal(p.count, 4);
+  assert.equal(p.mealCount, 4);
+});
+
 test('toPayload: 숫자 칸은 숫자로, 식사 안 하심이면 식사 인원 없음', () => {
   const p = toPayload({ attend: 'performance', side: 'bride', name: '이', count: '2', meal: false, mealCount: '2', entryTime: '16:00', phone: '' }, 'resp-12345678', '');
   assert.deepEqual(p, { action: 'rsvp', key: '', respondentId: 'resp-12345678', attend: 'performance', side: 'bride', name: '이', count: 2, meal: false, phone: '' });
   const e = toPayload({ attend: 'exhibition', side: 'bride', name: '이', count: '3', meal: true, mealCount: '1', entryTime: '16:30', phone: '' }, 'resp-12345678', '');
   assert.equal(e.entryTime, '16:30');
-  assert.equal(e.mealCount, 1);
+  assert.equal(e.mealCount, 3);
   assert.equal(e.count, 3);
 });
 

@@ -1,11 +1,12 @@
 // 참석 팝업. 하객이 쓴 값은 모두 textContent·value로만 다룬다.
-import { ATTEND_LABEL, popupChoices, fieldsFor, toPayload, reasonMessage, nextMealCount, missingField } from './rules.js';
+import { ATTEND_LABEL, popupChoices, fieldsFor, toPayload, reasonMessage, missingField } from './rules.js';
 
 const SUB_LABEL = {
-  performance: '오후 2시 · 지하 1층 공연장',
+  performance: '오후 2시 · 지하 1층 공연장 (90분) → 3층 식사',
   exhibition: '오후 4시 ~ 6시 · 3층 라운지',
-  absent: '',
 };
+
+const SUBMIT_LABEL = '참석 여부 보내기';
 
 function el(tag, attrs = {}, text) {
   const e = document.createElement(tag);
@@ -28,7 +29,7 @@ function respondentId() {
 }
 
 function blankForm() {
-  return { attend: null, side: null, name: '', phone: '', count: 1, meal: null, mealCount: 1, mealTouched: false, entryTime: null };
+  return { attend: null, side: null, name: '', phone: '', count: '', meal: null, entryTime: null };
 }
 
 export function initPopup(api, initialStatus, key) {
@@ -42,17 +43,12 @@ export function initPopup(api, initialStatus, key) {
   const sheet = el('div', { class: 'rsvp-sheet', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'rsvp-title' });
   const close = el('button', { class: 'rsvp-close', type: 'button', 'aria-label': '닫기' }, '×');
   const head = el('div', { class: 'rsvp-head' });
-  head.append(
-    el('p', { class: 'rsvp-names' }, '이현민 · 김의신'),
-    el('p', { class: 'rsvp-date' }, '2027. 4. 24 (토)'),
-    el('h2', { class: 'rsvp-title', id: 'rsvp-title' }, '어떻게 함께해 주시겠어요?'),
-  );
-  const choicesBox = el('div', { class: 'rsvp-choices' });
-  const deadline = el('p', { class: 'rsvp-deadline' }, '2월 24일까지 알려 주세요');
+  const sub = el('p', { class: 'rsvp-sub' });
+  head.append(el('h2', { class: 'rsvp-title', id: 'rsvp-title' }, '참석 여부'), sub);
   const fieldsBox = el('div', { class: 'rsvp-fields' });
   const message = el('p', { class: 'rsvp-message', role: 'alert' });
-  const submit = el('button', { class: 'rsvp-submit', type: 'button' }, '알려 드리기');
-  sheet.append(close, head, choicesBox, deadline, fieldsBox, message, submit);
+  const submit = el('button', { class: 'rsvp-submit', type: 'button' }, SUBMIT_LABEL);
+  sheet.append(close, head, fieldsBox, message, submit);
   overlay.append(sheet);
 
   const fab = el('button', { class: 'rsvp-fab', type: 'button' }, '참석 여부 다시 알려 주기');
@@ -70,19 +66,7 @@ export function initPopup(api, initialStatus, key) {
     return g;
   }
 
-  function stepper(value, min, max, onChange, label) {
-    const box = el('div', { class: 'rsvp-stepper', 'aria-label': label });
-    const minus = el('button', { type: 'button', 'aria-label': `${label} 줄이기` }, '−');
-    const out = el('span', { 'aria-live': 'polite' }, `${value}명`);
-    const plus = el('button', { type: 'button', 'aria-label': `${label} 늘리기` }, '+');
-    minus.disabled = value <= min;
-    plus.disabled = value >= max;
-    minus.addEventListener('click', () => onChange(value - 1));
-    plus.addEventListener('click', () => onChange(value + 1));
-    box.append(minus, out, plus);
-    return box;
-  }
-
+  // 왼쪽 이름표, 오른쪽 입력. 도움말은 입력 아래 작게.
   function row(label, control, help) {
     const r = el('div', { class: 'rsvp-row' });
     r.append(el('p', { class: 'rsvp-label' }, label), control);
@@ -92,58 +76,43 @@ export function initPopup(api, initialStatus, key) {
 
   function textInput(field, attrs) {
     const input = el('input', { class: 'rsvp-input', ...attrs });
-    input.value = form[field] || '';
+    input.value = form[field] ?? '';
     input.addEventListener('input', () => { form[field] = input.value; });
     return input;
   }
 
-  // 그리기
+  // 그리기: 측 → 참석 → (입장 시각) → 성함 → 전화번호 → 식사 → 인원
   function render() {
     const choices = popupChoices(status, saved?.attend);
     if (form.attend && !choices.includes(form.attend)) form.attend = null;
-
-    choicesBox.replaceChildren();
-    for (const c of choices) {
-      const b = el('button', { type: 'button', class: `rsvp-choice ${c}`, 'aria-pressed': String(form.attend === c) });
-      b.append(el('span', { class: 'main' }, ATTEND_LABEL[c]));
-      if (SUB_LABEL[c]) b.append(el('span', { class: 'sub' }, SUB_LABEL[c]));
-      if (form.attend === c) b.classList.add('on');
-      b.addEventListener('click', () => { form.attend = c; message.textContent = ''; render(); });
-      choicesBox.append(b);
-    }
-    deadline.hidden = !(status.wave === 1 && status.performanceOpen);
+    sub.textContent = status.wave === 1 && status.performanceOpen ? '2월 24일까지 알려 주세요' : '함께하실지 알려 주세요';
 
     fieldsBox.replaceChildren();
+    const side = toggleGroup('측', [['bride', '신부측'], ['groom', '신랑측']], form.side, (v) => { form.side = v; render(); });
+    side.classList.add('rsvp-side');
+    fieldsBox.append(side);
+
+    const attend = toggleGroup('참석', choices.map((c) => [c, ATTEND_LABEL[c]]), form.attend, (v) => { form.attend = v; message.textContent = ''; render(); });
+    fieldsBox.append(row('참석', attend, SUB_LABEL[form.attend]));
+
     submit.hidden = !form.attend;
     if (!form.attend) return;
     const fields = fieldsFor(form.attend);
 
-    fieldsBox.append(row('어느 쪽 손님이세요?', toggleGroup('측', [['bride', '신부측'], ['groom', '신랑측']], form.side, (v) => { form.side = v; render(); })));
-    fieldsBox.append(row('성함', textInput('name', { type: 'text', maxlength: '30', autocomplete: 'name', placeholder: '성함' })));
-
-    if (fields.includes('count')) {
-      fieldsBox.append(row('본인 포함 인원', stepper(form.count, 1, 10, (n) => {
-        form.mealCount = nextMealCount(form, n);
-        form.count = n;
-        render();
-      }, '인원'), '무릎에 앉는 아기는 빼고 세어 주세요'));
-    }
     if (fields.includes('entryTime')) {
       fieldsBox.append(row('입장 시각', toggleGroup('입장 시각', [['16:00', '4:00'], ['16:30', '4:30'], ['17:00', '5:00']], form.entryTime, (v) => { form.entryTime = v; render(); }), '5시 30분 전에 오셔야 식사하실 수 있어요'));
     }
-    if (fields.includes('meal')) {
-      fieldsBox.append(row('식사하세요?', toggleGroup('식사', [[true, '하심'], [false, '안 하심']], form.meal, (v) => { form.meal = v; render(); })));
-      if (form.meal === true) {
-        form.mealCount = Math.min(form.mealCount, form.count);
-        fieldsBox.append(row('식사 인원', stepper(form.mealCount, 1, form.count, (n) => {
-          form.mealCount = n;
-          form.mealTouched = true;
-          render();
-        }, '식사 인원'), '무릎에 앉는 아기는 빼고 세어 주세요'));
-      }
-    }
+    fieldsBox.append(row('성함', textInput('name', { type: 'text', maxlength: '30', autocomplete: 'name' })));
     if (fields.includes('phone')) {
-      fieldsBox.append(row('전화번호 (선택)', textInput('phone', { type: 'tel', inputmode: 'tel', maxlength: '15', autocomplete: 'tel', placeholder: '같은 이름이 있을 때 구별용' })));
+      fieldsBox.append(row('전화번호', textInput('phone', { type: 'tel', inputmode: 'tel', maxlength: '15', autocomplete: 'tel', placeholder: '선택' })));
+    }
+    if (fields.includes('meal')) {
+      fieldsBox.append(row('식사', toggleGroup('식사', [[true, '예정'], [false, '미예정']], form.meal, (v) => { form.meal = v; render(); })));
+    }
+    if (fields.includes('count')) {
+      const box = el('div', { class: 'rsvp-count' });
+      box.append(textInput('count', { type: 'text', inputmode: 'numeric', maxlength: '2', 'aria-label': '본인 포함 총 인원' }), el('span', {}, '명'));
+      fieldsBox.append(row('본인 포함 총', box, '무릎에 앉는 아기는 빼고 세어 주세요'));
     }
   }
 
@@ -183,10 +152,10 @@ export function initPopup(api, initialStatus, key) {
     const res = await api.submitRsvp(toPayload(form, respondentId(), key));
     sending = false;
     submit.disabled = false;
-    submit.textContent = '알려 드리기';
+    submit.textContent = SUBMIT_LABEL;
 
     if (res.ok) {
-      const { mealTouched, ...keep } = form;
+      const keep = { ...form, count: form.count === '' ? '' : Number(form.count) };
       localStorage.setItem('rsvp', JSON.stringify(keep));
       saved = keep;
       message.textContent = '고맙습니다. 잘 받았어요.';
@@ -200,7 +169,6 @@ export function initPopup(api, initialStatus, key) {
         // 이미 잡아 둔 공연 자리는 그대로다. 인원만 지난번 값으로 돌려 둔다.
         form.attend = 'performance';
         form.count = saved.count;
-        form.mealCount = Math.min(form.mealCount, form.count);
       } else {
         form.attend = null;
       }

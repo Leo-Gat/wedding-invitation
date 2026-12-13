@@ -3,7 +3,7 @@
 export const ATTEND_LABEL = {
   performance: '결혼공연',
   exhibition: '결혼전시',
-  absent: '이번엔 함께하기 어려워요',
+  absent: '불참석',
 };
 
 export function choicesFor({ wave, performanceOpen }) {
@@ -12,19 +12,20 @@ export function choicesFor({ wave, performanceOpen }) {
 
 export function fieldsFor(attend) {
   if (attend === 'absent') return ['side', 'name'];
-  if (attend === 'exhibition') return ['side', 'name', 'count', 'entryTime', 'meal', 'mealCount', 'phone'];
-  return ['side', 'name', 'count', 'meal', 'mealCount', 'phone'];
+  if (attend === 'exhibition') return ['side', 'entryTime', 'name', 'phone', 'meal', 'count'];
+  return ['side', 'name', 'phone', 'meal', 'count'];
 }
 
 // 보이는 칸만 담아 서버 본문을 만든다. 숫자 칸은 숫자로 바꾼다.
+// 식사 인원은 따로 묻지 않는다: 식사하면 함께 오는 사람 모두 식사로 센다.
 export function toPayload(form, respondentId, key) {
   const payload = { action: 'rsvp', key: key || '', respondentId, attend: form.attend };
   for (const f of fieldsFor(form.attend)) {
-    if (f === 'mealCount' && form.meal !== true) continue;
-    if (f === 'count' || f === 'mealCount') payload[f] = Number(form[f]);
+    if (f === 'count') payload[f] = Number(form[f]);
     else if (f === 'meal') payload[f] = form.meal === true;
     else payload[f] = form[f] ?? '';
   }
+  if (payload.meal === true) payload.mealCount = payload.count;
   return payload;
 }
 
@@ -84,19 +85,15 @@ export function popupChoices(status, previousAttend) {
   return choices;
 }
 
-// 인원을 바꿨을 때 식사 인원: 손대지 않았으면 따라가고, 손댔으면 인원을 넘지 않게만 줄인다.
-export function nextMealCount({ mealCount, mealTouched }, newCount) {
-  return mealTouched ? Math.min(mealCount, newCount) : newCount;
-}
-
 // 보내기 전에 빠지거나 틀린 칸. 없으면 null.
 export function missingField(form) {
   if (!form.attend) return 'attend';
   const fields = fieldsFor(form.attend);
   if (!form.side) return 'side';
-  if (!String(form.name || '').trim()) return 'name';
   if (fields.includes('entryTime') && !form.entryTime) return 'entryTime';
-  if (fields.includes('meal') && typeof form.meal !== 'boolean') return 'meal';
+  if (!String(form.name || '').trim()) return 'name';
   if (fields.includes('phone') && form.phone && !/^[0-9-]{9,15}$/.test(form.phone)) return 'phone';
+  if (fields.includes('meal') && typeof form.meal !== 'boolean') return 'meal';
+  if (fields.includes('count') && !/^(10|[1-9])$/.test(String(form.count ?? '').trim())) return 'count';
   return null;
 }
