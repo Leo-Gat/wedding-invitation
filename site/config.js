@@ -8,8 +8,8 @@ export const CONFIG = {
 
   groom: {
     name: '김의신',
-    father: '[채울 것: 신랑 아버지 성함]',
-    mother: '[채울 것: 신랑 어머니 성함]',
+    father: '김상만',
+    mother: '김려일',
     relation: '아들',
     accounts: [
       { label: '신랑 김의신', bank: '[채울 것: 은행]', number: '[채울 것: 계좌번호]' },
@@ -17,8 +17,8 @@ export const CONFIG = {
   },
   bride: {
     name: '이현민',
-    father: '[채울 것: 신부 아버지 성함]',
-    mother: '[채울 것: 신부 어머니 성함]',
+    father: '이성찬',
+    mother: '이미경',
     relation: '딸',
     accounts: [
       { label: '신부 이현민', bank: '[채울 것: 은행]', number: '[채울 것: 계좌번호]' },
@@ -26,19 +26,26 @@ export const CONFIG = {
   },
 
   venue: {
-    name: '[채울 것: 예식 장소 이름]',
-    address: '[채울 것: 주소]',
+    name: '서울시 어울림플라자',
+    address: '서울 강서구 공항대로 489',
+    mapQuery: '서울시어울림플라자',
     entrance: '[채울 것: 관객이 들어오는 문 안내]',
-    transit: '[채울 것: 지하철·버스·주차 안내]',
+    transit: [
+      '지하철: 9호선 등촌역 1번 출구에서 걸어서 약 5분',
+      '버스: 건물 바로 앞에 정류장이 있어요. 노선은 위 지도 앱에서 확인해 주세요.',
+      '자가용: 건물 지하 3~4층 주차장',
+      '휠체어 등 이동이 불편하신 분은 어울림플라자 누리집에서 역·정류장부터 동행 도움을 미리 예약하실 수 있어요.',
+    ].join('\n'),
   },
 
   greeting: '[채울 것: 인사말]',
 
+  // 사진은 원본을 줄인 웹용 사본(img/). 원본은 따로 보관한다.
   photos: {
-    cover: 'img/placeholder-cover.svg',
-    groom: 'img/placeholder-groom.svg',
-    bride: 'img/placeholder-bride.svg',
-    map: 'img/placeholder-map.svg',
-    gallery: [1, 2, 3, 4, 5, 6].map((i) => `img/placeholder-gallery-${i}.svg`),
+    cover: 'img/cover.jpg',
+    groom: 'img/profile-groom.jpg',
+    bride: 'img/profile-bride.jpg',
+    map: '', // 약도 그림이 생기면 경로를 넣는다. 비어 있으면 약도 칸을 숨긴다.
+    gallery: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13].map((i) => ({ src: `img/photo-${i}.jpg`, thumb: `img/photo-${i}-s.jpg` })),
   },
 };

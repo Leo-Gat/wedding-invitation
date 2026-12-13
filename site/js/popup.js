@@ -43,7 +43,7 @@ export function initPopup(api, initialStatus, key) {
   const close = el('button', { class: 'rsvp-close', type: 'button', 'aria-label': '닫기' }, '×');
   const head = el('div', { class: 'rsvp-head' });
   head.append(
-    el('p', { class: 'rsvp-names' }, '김의신 · 이현민'),
+    el('p', { class: 'rsvp-names' }, '이현민 · 김의신'),
     el('p', { class: 'rsvp-date' }, '2027. 4. 24 (토)'),
     el('h2', { class: 'rsvp-title', id: 'rsvp-title' }, '어떻게 함께해 주시겠어요?'),
   );
@@ -118,7 +118,7 @@ export function initPopup(api, initialStatus, key) {
     if (!form.attend) return;
     const fields = fieldsFor(form.attend);
 
-    fieldsBox.append(row('어느 쪽 손님이세요?', toggleGroup('측', [['groom', '신랑측'], ['bride', '신부측']], form.side, (v) => { form.side = v; render(); })));
+    fieldsBox.append(row('어느 쪽 손님이세요?', toggleGroup('측', [['bride', '신부측'], ['groom', '신랑측']], form.side, (v) => { form.side = v; render(); })));
     fieldsBox.append(row('성함', textInput('name', { type: 'text', maxlength: '30', autocomplete: 'name', placeholder: '성함' })));
 
     if (fields.includes('count')) {

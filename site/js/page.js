@@ -49,7 +49,7 @@ function renderCalendar(config) {
 }
 
 function renderMap(config) {
-  const q = encodeURIComponent(config.venue.address);
+  const q = encodeURIComponent(config.venue.mapQuery || config.venue.address);
   document.getElementById('map-naver').href = `https://map.naver.com/p/search/${q}`;
   document.getElementById('map-kakao').href = `https://map.kakao.com/link/search/${q}`;
   document.getElementById('map-tmap').href = `tmap://search?name=${q}`;
@@ -101,14 +101,14 @@ function renderGallery(config) {
 
   const show = (i) => {
     index = (i + photos.length) % photos.length;
-    img.src = photos[index];
+    img.src = photos[index].src;
     count.textContent = `${index + 1} / ${photos.length}`;
   };
   const close = () => { lb.hidden = true; document.body.style.overflow = ''; };
 
-  photos.forEach((src, i) => {
+  photos.forEach((p, i) => {
     const b = el('button', { type: 'button', 'aria-label': `사진 ${i + 1} 크게 보기` });
-    b.append(el('img', { src, alt: '', loading: 'lazy' }));
+    b.append(el('img', { src: p.thumb, alt: '', loading: 'lazy' }));
     b.addEventListener('click', () => { show(i); lb.hidden = false; document.body.style.overflow = 'hidden'; });
     grid.append(b);
   });
@@ -144,7 +144,11 @@ export function applyStatus(status) {
 // 서버를 기다리지 않고 바로 그린다(Apps Script 첫 응답은 몇 초 걸릴 수 있다).
 export function renderPage(config) {
   document.querySelectorAll('[data-bind]').forEach((e) => { e.textContent = pick(config, e.dataset.bind) ?? ''; });
-  document.querySelectorAll('img[data-src]').forEach((e) => { e.src = pick(config, e.dataset.src); });
+  document.querySelectorAll('img[data-src]').forEach((e) => {
+    const src = pick(config, e.dataset.src);
+    if (src) e.src = src;
+    else e.hidden = true; // 아직 없는 그림(약도 등)은 칸을 숨긴다
+  });
 
   renderCalendar(config);
   renderMap(config);
