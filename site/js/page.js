@@ -56,7 +56,8 @@ function renderMap(config) {
 }
 
 function renderParents(side, id) {
-  document.getElementById(id).textContent = `${side.father} · ${side.mother}의 ${side.relation}`;
+  // 어머니 성함을 먼저 적는다(12/14 의신 결정).
+  document.getElementById(id).textContent = `${side.mother} · ${side.father}의 ${side.relation}`;
 }
 
 // 카카오톡 안 브라우저처럼 clipboard API가 막힌 곳에서는 예전 방식으로 한 번 더 시도한다.

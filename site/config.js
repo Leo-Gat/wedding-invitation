@@ -43,8 +43,6 @@ export const CONFIG = {
   // 사진은 원본을 줄인 웹용 사본(img/). 원본은 따로 보관한다.
   photos: {
     cover: 'img/cover.jpg',
-    groom: 'img/profile-groom.jpg',
-    bride: 'img/profile-bride.jpg',
     map: '', // 약도 그림이 생기면 경로를 넣는다. 비어 있으면 약도 칸을 숨긴다.
     gallery: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13].map((i) => ({ src: `img/photo-${i}.jpg`, medium: `img/photo-${i}-m.jpg` })),
   },
