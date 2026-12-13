@@ -4,7 +4,7 @@ export const CONFIG = {
   apiUrl: '',
 
   // 카카오 개발자 사이트의 JavaScript 키. 비워 두면 움직이는 지도 칸을 숨기고 길찾기 버튼만 보인다.
-  kakaoMapKey: '',
+  kakaoMapKey: 'a1048a5ea171cae4c62e4b932e93b1b7',
 
   eventDate: '2027-04-24',
   dateText: '2027년 4월 24일 토요일',
