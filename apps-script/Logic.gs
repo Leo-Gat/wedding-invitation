@@ -1,0 +1,139 @@
+// 서버 판단 규칙. 시트·네트워크를 모르는 순수 함수만 둔다.
+// Apps Script와 Node 테스트(vm) 양쪽에서 돌도록 모듈 문법을 쓰지 않고, 상수는 var로 둔다.
+
+var CAP = 120; // 공연 정원(본인 포함 인원의 합, 신랑신부 제외)
+var DEADLINE_MS = Date.parse('2027-02-24T23:59:59+09:00'); // 1차 회신 마감
+var ENTRY_TIMES = ['16:00', '16:30', '17:00']; // 전시 입장 시각
+var ATTENDS = ['performance', 'exhibition', 'absent'];
+var SIDES = ['groom', 'bride'];
+
+function isPastDeadline(nowMs) {
+  return nowMs > DEADLINE_MS;
+}
+
+function isIntIn_(v, min, max) {
+  return typeof v === 'number' && Number.isInteger(v) && v >= min && v <= max;
+}
+
+function textLen_(s) {
+  return typeof s === 'string' ? s.trim().length : 0;
+}
+
+function invalid_(field) {
+  return { ok: false, reason: 'invalid', field: field };
+}
+
+function validateRsvp(req) {
+  if (!req || typeof req !== 'object') return invalid_('attend');
+  if (typeof req.respondentId !== 'string' || req.respondentId.length < 8 || req.respondentId.length > 64) return invalid_('respondentId');
+  if (ATTENDS.indexOf(req.attend) < 0) return invalid_('attend');
+  if (SIDES.indexOf(req.side) < 0) return invalid_('side');
+  var n = textLen_(req.name);
+  if (n < 1 || n > 30) return invalid_('name');
+  if (req.phone !== undefined && req.phone !== '' && !(typeof req.phone === 'string' && /^[0-9-]{9,15}$/.test(req.phone))) return invalid_('phone');
+  if (req.attend === 'absent') return { ok: true };
+
+  if (!isIntIn_(req.count, 1, 10)) return invalid_('count');
+  if (typeof req.meal !== 'boolean') return invalid_('meal');
+  if (req.meal && !isIntIn_(req.mealCount, 1, req.count)) return invalid_('mealCount');
+  if (req.attend === 'exhibition' && ENTRY_TIMES.indexOf(req.entryTime) < 0) return invalid_('entryTime');
+  return { ok: true };
+}
+
+// 저장하기 전에 보이지 않는 칸을 비우고 이름의 앞뒤 공백을 지운다(검증을 통과한 요청만).
+function normalizeRsvp(req) {
+  var going = req.attend !== 'absent';
+  var meal = going && req.meal === true;
+  return {
+    respondentId: req.respondentId,
+    wave: req.wave,
+    side: req.side,
+    name: req.name.trim(),
+    phone: req.phone || '',
+    attend: req.attend,
+    count: going ? req.count : 0,
+    entryTime: req.attend === 'exhibition' ? req.entryTime : '',
+    meal: meal,
+    mealCount: meal ? req.mealCount : 0,
+  };
+}
+
+// rows는 시간순. 같은 회신ID의 마지막 행만 남긴다(처음 나온 순서 유지).
+function latestByRespondent(rows) {
+  var last = {};
+  var order = [];
+  for (var i = 0; i < rows.length; i++) {
+    var id = rows[i].respondentId;
+    if (!(id in last)) order.push(id);
+    last[id] = rows[i];
+  }
+  return order.map(function (id) { return last[id]; });
+}
+
+function seatsTaken(rows, exceptRespondentId) {
+  return latestByRespondent(rows).reduce(function (sum, r) {
+    if (r.attend !== 'performance' || r.respondentId === exceptRespondentId) return sum;
+    return sum + r.count;
+  }, 0);
+}
+
+function previousOf_(rows, respondentId) {
+  for (var i = rows.length - 1; i >= 0; i--) {
+    if (rows[i].respondentId === respondentId) return rows[i];
+  }
+  return null;
+}
+
+function decideRsvp(rows, req, nowMs, cap) {
+  var v = validateRsvp(req);
+  if (!v.ok) return v;
+  if (req.attend !== 'performance') return { ok: true };
+  if (req.wave !== 1) return invalid_('attend');
+
+  if (isPastDeadline(nowMs)) {
+    var prev = previousOf_(rows, req.respondentId);
+    if (prev && prev.attend === 'performance' && req.count <= prev.count) return { ok: true };
+    return { ok: false, reason: 'closed' };
+  }
+  if (seatsTaken(rows, req.respondentId) + req.count > cap) return { ok: false, reason: 'full' };
+  return { ok: true };
+}
+
+function summarize(rows) {
+  var out = { performance: { people: 0, meals: 0 }, exhibition: {}, absent: 0, seatsLeft: 0 };
+  ENTRY_TIMES.forEach(function (t) { out.exhibition[t] = { people: 0, meals: 0 }; });
+  latestByRespondent(rows).forEach(function (r) {
+    if (r.attend === 'absent') { out.absent += 1; return; }
+    var bucket = r.attend === 'performance' ? out.performance : out.exhibition[r.entryTime];
+    if (!bucket) return;
+    bucket.people += r.count;
+    bucket.meals += r.meal ? r.mealCount : 0;
+  });
+  out.seatsLeft = CAP - seatsTaken(rows);
+  return out;
+}
+
+function publicStatus(rows, wave, nowMs) {
+  var open = wave === 1 && !isPastDeadline(nowMs) && seatsTaken(rows) < CAP;
+  return { wave: wave, performanceOpen: open };
+}
+
+function validateGuestbook(entry) {
+  var n = textLen_(entry && entry.name);
+  if (n < 1 || n > 20) return invalid_('name');
+  var m = textLen_(entry && entry.message);
+  if (m < 1 || m > 300) return invalid_('message');
+  return { ok: true };
+}
+
+function kstDate_(ms) {
+  return new Date(ms + 9 * 3600e3).toISOString().slice(0, 10).replace(/-/g, '.');
+}
+
+function publicGuestbook(rows) {
+  return rows
+    .filter(function (r) { return !r.hidden; })
+    .slice()
+    .sort(function (a, b) { return b.time - a.time; })
+    .map(function (r) { return { name: r.name, message: r.message, date: kstDate_(r.time) }; });
+}
