@@ -14,6 +14,9 @@
   --page-width: 440px;
 }
 
+/* 숨김 표시는 어떤 칸의 display 설정보다 앞선다(그림 칸이 block이어도 숨겨지게). */
+[hidden] { display: none !important; }
+
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 body {
