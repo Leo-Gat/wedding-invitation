@@ -31,7 +31,7 @@ export async function renderKakaoMap(config, box) {
     await new Promise((r) => kakao.maps.load(r));
     const where = await findPlace(kakao, config.venue);
     box.hidden = false;
-    const map = new kakao.maps.Map(box, { center: where, level: 3 });
+    const map = new kakao.maps.Map(box, { center: where, level: 4 });
     map.addControl(new kakao.maps.ZoomControl(), kakao.maps.ControlPosition.RIGHT);
     new kakao.maps.Marker({ map, position: where });
     const label = document.createElement('div');
