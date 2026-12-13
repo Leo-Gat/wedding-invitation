@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>김의신 · 이현민 결혼합니다</title>
+  <meta name="description" content="2027. 4. 24 토요일">
+  <!-- 카카오톡 미리보기. og:image와 og:url은 올린 뒤 실제 주소로 바꾼다. -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="김의신 · 이현민 결혼합니다">
+  <meta property="og:description" content="2027. 4. 24 토요일">
+  <meta property="og:image" content="https://[채울 것: 사이트 주소]/img/og.jpg">
+  <meta property="og:url" content="https://[채울 것: 사이트 주소]/">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body data-wave="2">
+<main class="page">
+
+  <!-- 표지 -->
+  <section class="cover">
+    <img data-src="photos.cover" alt="김의신과 이현민">
+    <p class="names"><span>김의신</span><span class="amp">&amp;</span><span>이현민</span></p>
+    <p class="when"><span data-bind="dateText"></span><br><span data-bind="venue.name"></span></p>
+  </section>
+
+  <!-- 인사말 -->
+  <section class="section">
+    <p class="tag">INVITATION</p>
+    <h2 class="title">초대합니다</h2>
+    <p class="body" data-bind="greeting"></p>
+  </section>
+
+  <!-- 공연/전시 안내 -->
+  <section class="section soft">
+    <p class="tag" id="ways-tag">TWO WAYS</p>
+    <h2 class="title" id="ways-title">이날은 두 가지로 함께하실 수 있어요</h2>
+    <div class="ways">
+      <article class="way performance">
+        <h3>결혼공연</h3>
+        <p class="time">오후 2시 ~ 3시 30분</p>
+        <ul><li>지하 1층 공연장</li></ul>
+        <p class="flow">공연(약 90분) → 식사</p>
+      </article>
+      <article class="way exhibition">
+        <h3>결혼전시</h3>
+        <p class="time">오후 4시 ~ 6시</p>
+        <ul><li>3층 라운지</li><li>입장 4:00 / 4:30 / 5:00</li></ul>
+        <p class="flow">신랑신부와 포토존 사진 → 전시회 관람 → 식사</p>
+        <p class="note">5시 30분 전에 오셔야 식사하실 수 있어요</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- 달력·디데이 -->
+  <section class="section">
+    <p class="tag">DATE</p>
+    <h2 class="title" data-bind="dateText"></h2>
+    <div class="calendar" id="calendar"></div>
+    <p class="dday" id="dday"></p>
+  </section>
+
+  <!-- 오시는 길 -->
+  <section class="section">
+    <p class="tag">LOCATION</p>
+    <h2 class="title">오시는 길</h2>
+    <img class="map-img" data-src="photos.map" alt="약도">
+    <div class="map-links">
+      <a id="map-naver" target="_blank" rel="noopener">네이버지도</a>
+      <a id="map-kakao" target="_blank" rel="noopener">카카오맵</a>
+      <a id="map-tmap">티맵</a>
+    </div>
+    <p class="venue-name" data-bind="venue.name"></p>
+    <p class="small" data-bind="venue.address"></p>
+    <div class="info-list">
+      <div><b>들어오는 문</b><span data-bind="venue.entrance"></span></div>
+      <div><b>교통·주차</b><span data-bind="venue.transit"></span></div>
+    </div>
+  </section>
+
+  <!-- 식사 안내 -->
+  <section class="section soft">
+    <p class="tag">MEAL</p>
+    <h2 class="title">식사 안내</h2>
+    <p class="body">3층 라운지에서 도시락으로 대접해요.
+결혼전시로 오시는 분은 5시 30분 전에 오셔야 식사하실 수 있어요.</p>
+  </section>
+
+  <!-- 신랑·신부 소개 -->
+  <section class="section">
+    <p class="tag">PROFILE</p>
+    <h2 class="title">신랑 · 신부</h2>
+    <div class="profiles">
+      <div class="profile">
+        <img data-src="photos.groom" alt="신랑 김의신">
+        <p class="role">신랑</p>
+        <p class="name" data-bind="groom.name"></p>
+        <p class="parents" id="groom-parents"></p>
+      </div>
+      <div class="profile">
+        <img data-src="photos.bride" alt="신부 이현민">
+        <p class="role">신부</p>
+        <p class="name" data-bind="bride.name"></p>
+        <p class="parents" id="bride-parents"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 사진 -->
+  <section class="section">
+    <p class="tag">GALLERY</p>
+    <h2 class="title">사진</h2>
+    <div class="gallery" id="gallery"></div>
+  </section>
+
+  <!-- 마음 전하실 곳 -->
+  <section class="section soft">
+    <p class="tag">ACCOUNT</p>
+    <h2 class="title">마음 전하실 곳</h2>
+    <div class="accounts">
+      <details id="accounts-groom"><summary>신랑측</summary></details>
+      <details id="accounts-bride"><summary>신부측</summary></details>
+    </div>
+  </section>
+
+  <!-- 방명록 -->
+  <section class="section" id="guestbook">
+    <p class="tag">GUESTBOOK</p>
+    <h2 class="title">축하 한마디</h2>
+  </section>
+
+  <p class="footer">김의신 · 이현민</p>
+</main>
+
+<div class="lightbox" id="lightbox" hidden>
+  <button class="lb-btn lb-close" aria-label="닫기">×</button>
+  <button class="lb-btn lb-prev" aria-label="이전 사진">‹</button>
+  <img alt="">
+  <button class="lb-btn lb-next" aria-label="다음 사진">›</button>
+  <span class="lb-count"></span>
+</div>
+<div class="toast" id="toast" hidden></div>
+</body>
+</html>
