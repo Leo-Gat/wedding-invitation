@@ -42,7 +42,7 @@
       <article class="way performance">
         <h3>결혼공연</h3>
         <p class="time">오후 2시 ~ 3시 30분</p>
-        <ul><li>지하 1층 공연장</li></ul>
+        <ul><li>1층 공연장</li></ul>
         <p class="flow">공연(약 90분) → 식사</p>
       </article>
       <article class="way exhibition">
@@ -85,7 +85,7 @@
   <section class="section soft">
     <p class="tag">MEAL</p>
     <h2 class="title">식사 안내</h2>
-    <p class="body">3층 라운지에서 도시락으로 대접해요.
+    <p class="body">3층 라운지에서 뷔페로 대접해요.
 결혼전시로 오시는 분은 5시 30분 전에 오셔야 식사하실 수 있어요.</p>
   </section>
 
@@ -113,7 +113,14 @@
   <section class="section">
     <p class="tag">GALLERY</p>
     <h2 class="title">사진</h2>
-    <div class="gallery" id="gallery"></div>
+    <div class="slider" id="gallery" role="region" aria-roledescription="carousel" aria-label="사진">
+      <div class="slides"></div>
+      <div class="slider-bar">
+        <button type="button" class="slider-prev" aria-label="이전 사진">‹</button>
+        <span class="slider-count" aria-live="polite"></span>
+        <button type="button" class="slider-next" aria-label="다음 사진">›</button>
+      </div>
+    </div>
   </section>
 
   <!-- 마음 전하실 곳 -->

@@ -93,7 +93,9 @@ function renderAccounts(side, id) {
 
 function renderGallery(config) {
   const photos = config.photos.gallery;
-  const grid = document.getElementById('gallery');
+  const slider = document.getElementById('gallery');
+  const slides = slider.querySelector('.slides');
+  const sliderCount = slider.querySelector('.slider-count');
   const lb = document.getElementById('lightbox');
   const img = lb.querySelector('img');
   const count = lb.querySelector('.lb-count');
@@ -104,14 +106,67 @@ function renderGallery(config) {
     img.src = photos[index].src;
     count.textContent = `${index + 1} / ${photos.length}`;
   };
-  const close = () => { lb.hidden = true; document.body.style.overflow = ''; };
+  // 본문 사진: 처음엔 1번만 보이고, 손가락으로 좌우로 넘긴다. 누르면 크게 본다.
+  const current = () => Math.round(slides.scrollLeft / slides.clientWidth) || 0;
+  let target = null; // 화살표를 빠르게 여러 번 눌러도 한 장씩 더 가도록, 가는 중인 자리를 기억한다
+  const goTo = (i) => {
+    target = (i + photos.length) % photos.length;
+    slides.scrollTo({ left: target * slides.clientWidth });
+  };
+  const updateCount = () => {
+    if (target != null && Math.abs(slides.scrollLeft - target * slides.clientWidth) < 2) target = null;
+    sliderCount.textContent = `${current() + 1} / ${photos.length}`;
+  };
+  slides.addEventListener('scroll', updateCount, { passive: true });
+  slider.querySelector('.slider-prev').addEventListener('click', () => goTo((target ?? current()) - 1));
+  slider.querySelector('.slider-next').addEventListener('click', () => goTo((target ?? current()) + 1));
+
+  // 폰은 손가락으로 저절로 넘어간다. 컴퓨터 마우스로 끌 때만 직접 넘긴다.
+  let drag = null;
+  slides.addEventListener('pointerdown', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    drag = { x: e.clientX, left: slides.scrollLeft, moved: false };
+    slides.style.scrollSnapType = 'none';
+    slides.style.scrollBehavior = 'auto';
+  });
+  window.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x;
+    if (Math.abs(dx) > 5) drag.moved = true;
+    slides.scrollLeft = drag.left - dx;
+  });
+  window.addEventListener('pointerup', (e) => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x;
+    const from = Math.round(drag.left / slides.clientWidth);
+    const moved = drag.moved;
+    drag = null;
+    slides.style.scrollSnapType = '';
+    slides.style.scrollBehavior = '';
+    const to = Math.abs(dx) > 40 ? from + (dx < 0 ? 1 : -1) : from;
+    goTo(Math.min(Math.max(to, 0), photos.length - 1));
+    if (moved) {
+      // 끌고 난 뒤 따라오는 클릭으로 사진이 크게 열리지 않게 한다
+      const stop = (ev) => ev.stopPropagation();
+      slides.addEventListener('click', stop, { capture: true });
+      setTimeout(() => slides.removeEventListener('click', stop, { capture: true }), 0);
+    }
+  });
+  slides.addEventListener('dragstart', (e) => e.preventDefault());
+
+  const close = () => {
+    lb.hidden = true;
+    document.body.style.overflow = '';
+    goTo(index); // 크게 보며 넘긴 자리에서 이어 보게
+  };
 
   photos.forEach((p, i) => {
-    const b = el('button', { type: 'button', 'aria-label': `사진 ${i + 1} 크게 보기` });
-    b.append(el('img', { src: p.thumb, alt: '', loading: 'lazy' }));
+    const b = el('button', { type: 'button', 'aria-label': `사진 ${i + 1} / ${photos.length} 크게 보기` });
+    b.append(el('img', { src: p.medium, alt: '', loading: i === 0 ? 'eager' : 'lazy', decoding: 'async' }));
     b.addEventListener('click', () => { show(i); lb.hidden = false; document.body.style.overflow = 'hidden'; });
-    grid.append(b);
+    slides.append(b);
   });
+  updateCount();
 
   lb.querySelector('.lb-close').addEventListener('click', close);
   lb.querySelector('.lb-prev').addEventListener('click', () => show(index - 1));
