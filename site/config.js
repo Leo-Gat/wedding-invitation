@@ -1,7 +1,7 @@
 // 청첩장에 들어갈 내용. "[채울 것: …]"을 실제 값으로 바꾸면 화면에 그대로 나온다.
 export const CONFIG = {
   // Apps Script 웹 앱 주소. 비워 두면 브라우저 안 가짜 서버로 돈다(화면 확인용).
-  apiUrl: '',
+  apiUrl: 'https://script.google.com/macros/s/AKfycbwmS-On2WR_YOw3N2HKXb5_ear9uwtVu8FcZxO02i4MkydkOuBRwyCSjrllb2IgkS4f/exec',
 
   // 카카오 개발자 사이트의 JavaScript 키. 비워 두면 움직이는 지도 칸을 숨기고 길찾기 버튼만 보인다.
   kakaoMapKey: 'a1048a5ea171cae4c62e4b932e93b1b7',
