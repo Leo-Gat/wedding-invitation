@@ -1,4 +1,5 @@
 // 본문 그리기. 하객이 쓴 글이 아니어도 값은 모두 textContent로 넣는다.
+import { renderKakaoMap } from './kakao-map.js';
 import { daysUntil, monthGrid } from './rules.js';
 
 const pick = (obj, path) => path.split('.').reduce((o, k) => (o == null ? o : o[k]), obj);
@@ -208,6 +209,7 @@ export function renderPage(config) {
 
   renderCalendar(config);
   renderMap(config);
+  renderKakaoMap(config, document.getElementById('kakao-map'));
   renderParents(config.groom, 'groom-parents');
   renderParents(config.bride, 'bride-parents');
   renderAccounts(config.groom, 'accounts-groom');

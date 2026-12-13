@@ -101,7 +101,11 @@ body[data-wave='2'] .way.performance { display: none; }
 .dday b { color: var(--accent-dark); }
 
 /* 오시는 길 */
-.map-img { width: 100%; border-radius: var(--radius); border: 1px solid var(--line); }
+.map-box { width: 100%; height: 300px; border-radius: var(--radius); border: 1px solid var(--line); overflow: hidden; }
+.map-label {
+  padding: 5px 10px; border-radius: 14px; background: var(--text); color: #fff; font-size: 12.5px;
+  white-space: nowrap; box-shadow: 0 2px 6px rgba(40, 32, 25, 0.25);
+}
 .map-links { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 0 22px; }
 .map-links a {
   display: block; padding: 10px 0; border-radius: 10px; background: var(--card);

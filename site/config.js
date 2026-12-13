@@ -3,6 +3,9 @@ export const CONFIG = {
   // Apps Script 웹 앱 주소. 비워 두면 브라우저 안 가짜 서버로 돈다(화면 확인용).
   apiUrl: '',
 
+  // 카카오 개발자 사이트의 JavaScript 키. 비워 두면 움직이는 지도 칸을 숨기고 길찾기 버튼만 보인다.
+  kakaoMapKey: '',
+
   eventDate: '2027-04-24',
   dateText: '2027년 4월 24일 토요일',
 
@@ -43,7 +46,6 @@ export const CONFIG = {
   // 사진은 원본을 줄인 웹용 사본(img/). 원본은 따로 보관한다.
   photos: {
     cover: 'img/cover.jpg',
-    map: '', // 약도 그림이 생기면 경로를 넣는다. 비어 있으면 약도 칸을 숨긴다.
     gallery: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13].map((i) => ({ src: `img/photo-${i}.jpg`, medium: `img/photo-${i}-m.jpg` })),
   },
 };
