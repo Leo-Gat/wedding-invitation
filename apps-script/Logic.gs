@@ -58,14 +58,15 @@ function normalizeRsvp(req) {
   };
 }
 
-// rows는 시간순. 같은 회신ID의 마지막 행만 남긴다(처음 나온 순서 유지).
+// 같은 회신ID에서 시각이 가장 늦은 행만 남긴다. 시각이 같으면 뒤에 있는 행.
+// 두 사람이 시트를 정렬해도 결과가 같도록 줄 순서가 아니라 시각을 본다.
 function latestByRespondent(rows) {
   var last = {};
   var order = [];
   for (var i = 0; i < rows.length; i++) {
     var id = rows[i].respondentId;
     if (!(id in last)) order.push(id);
-    last[id] = rows[i];
+    if (!(id in last) || rows[i].time >= last[id].time) last[id] = rows[i];
   }
   return order.map(function (id) { return last[id]; });
 }
@@ -78,10 +79,11 @@ function seatsTaken(rows, exceptRespondentId) {
 }
 
 function previousOf_(rows, respondentId) {
-  for (var i = rows.length - 1; i >= 0; i--) {
-    if (rows[i].respondentId === respondentId) return rows[i];
+  var found = null;
+  for (var i = 0; i < rows.length; i++) {
+    if (rows[i].respondentId === respondentId && (!found || rows[i].time >= found.time)) found = rows[i];
   }
-  return null;
+  return found;
 }
 
 function decideRsvp(rows, req, nowMs, cap) {

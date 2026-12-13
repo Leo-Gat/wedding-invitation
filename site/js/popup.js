@@ -196,10 +196,17 @@ export function initPopup(api, initialStatus, key) {
     }
     if (res.reason === 'full' || res.reason === 'closed') {
       status = { ...status, performanceOpen: false };
-      form.attend = null;
+      if (saved?.attend === 'performance') {
+        // 이미 잡아 둔 공연 자리는 그대로다. 인원만 지난번 값으로 돌려 둔다.
+        form.attend = 'performance';
+        form.count = saved.count;
+        form.mealCount = Math.min(form.mealCount, form.count);
+      } else {
+        form.attend = null;
+      }
       render();
     }
-    message.textContent = reasonMessage(res.reason, status.wave, res.field);
+    message.textContent = reasonMessage(res.reason, status.wave, res.field, saved);
   });
 
   if (!saved) open(false);

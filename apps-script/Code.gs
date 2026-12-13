@@ -21,6 +21,10 @@ function ss_() {
   return SpreadsheetApp.getActiveSpreadsheet();
 }
 
+// 시트는 appendRow 값을 사람이 입력한 것처럼 해석한다('16:00' → 시간, '010…' → 숫자, '=…' → 수식).
+// 자유 입력·시각 칸은 일반 텍스트 서식으로 둔다(열 번호, 1부터).
+var TEXT_COLUMNS = { '회신': [5, 6, 9], '방명록': [2, 3] };
+
 function ensureSheet_(name, header) {
   var sheet = ss_().getSheetByName(name) || ss_().insertSheet(name);
   if (header && sheet.getLastRow() === 0) {
@@ -30,10 +34,31 @@ function ensureSheet_(name, header) {
   return sheet;
 }
 
+function setTextColumns_(sheet, name) {
+  (TEXT_COLUMNS[name] || []).forEach(function (col) {
+    sheet.getRange(1, col, sheet.getMaxRows(), 1).setNumberFormat('@');
+  });
+}
+
+// 수식으로 해석될 수 있는 글은 앞에 작은따옴표를 붙여 글자로 둔다. 읽을 때 되돌린다.
+function safeText_(s) {
+  return /^[=+\-@]/.test(s) ? "'" + s : s;
+}
+function unsafeText_(v) {
+  var s = String(v == null ? '' : v);
+  return /^'[=+\-@]/.test(s) ? s.slice(1) : s;
+}
+
+// 손으로 넣은 '16:00'은 시간 값으로 읽힐 수 있어 'HH:mm' 글자로 되돌린다.
+function entryTimeText_(v) {
+  if (Object.prototype.toString.call(v) === '[object Date]') return Utilities.formatDate(v, Session.getScriptTimeZone(), 'HH:mm');
+  return String(v || '');
+}
+
 // 처음 한 번 실행: 시트를 만들고 1차 키를 정해 로그에 1차 링크 꼬리를 찍는다. 다시 돌려도 안전하다.
 function setup() {
-  ensureSheet_(RSVP_SHEET, RSVP_HEADER);
-  ensureSheet_(GUESTBOOK_SHEET, GUESTBOOK_HEADER);
+  setTextColumns_(ensureSheet_(RSVP_SHEET, RSVP_HEADER), RSVP_SHEET);
+  setTextColumns_(ensureSheet_(GUESTBOOK_SHEET, GUESTBOOK_HEADER), GUESTBOOK_SHEET);
   ensureSheet_(SUMMARY_SHEET, null);
   var props = PropertiesService.getScriptProperties();
   var key = props.getProperty('WAVE1_KEY');
@@ -71,11 +96,11 @@ function readRsvpRows_() {
       respondentId: String(v[1] || '') || 'sheet-row-' + (i + 1),
       wave: Number(v[2]) || 1,
       side: invert_(SIDE_KO, v[3]),
-      name: String(v[4] || ''),
-      phone: String(v[5] || ''),
+      name: unsafeText_(v[4]),
+      phone: unsafeText_(v[5]),
       attend: invert_(ATTEND_KO, v[6]),
       count: Number(v[7]) || 0,
-      entryTime: String(v[8] || ''),
+      entryTime: entryTimeText_(v[8]),
       meal: meal,
       mealCount: meal ? Number(v[10]) || 0 : 0,
     });
@@ -85,7 +110,7 @@ function readRsvpRows_() {
 
 function appendRsvp_(r, nowMs) {
   ensureSheet_(RSVP_SHEET, RSVP_HEADER).appendRow([
-    new Date(nowMs), r.respondentId, r.wave, SIDE_KO[r.side], r.name, r.phone,
+    new Date(nowMs), r.respondentId, r.wave, SIDE_KO[r.side], safeText_(r.name), r.phone,
     ATTEND_KO[r.attend], r.count, r.entryTime, r.attend === 'absent' ? '' : (r.meal ? '예' : '아니오'), r.mealCount,
   ]);
 }
@@ -108,7 +133,7 @@ function readGuestbookRows_() {
   var values = ensureSheet_(GUESTBOOK_SHEET, GUESTBOOK_HEADER).getDataRange().getValues();
   var rows = [];
   for (var i = 1; i < values.length; i++) {
-    rows.push({ time: toMs_(values[i][0]), name: String(values[i][1] || ''), message: String(values[i][2] || ''), hidden: values[i][3] === true });
+    rows.push({ time: toMs_(values[i][0]), name: unsafeText_(values[i][1]), message: unsafeText_(values[i][2]), hidden: values[i][3] === true });
   }
   return rows;
 }
@@ -161,6 +186,8 @@ function handleRsvp_(body) {
     rewriteSummary_(rows, nowMs);
     return { ok: true };
   } finally {
+    // 쓰기를 확정한 뒤에 잠금을 풀어야 다음 사람이 이 회신을 보고 자리를 센다.
+    SpreadsheetApp.flush();
     lock.releaseLock();
   }
 }
@@ -170,7 +197,7 @@ function handleGuestbook_(body) {
   var v = validateGuestbook(entry);
   if (!v.ok) return v;
   var sheet = ensureSheet_(GUESTBOOK_SHEET, GUESTBOOK_HEADER);
-  sheet.appendRow([new Date(now_()), entry.name.trim(), entry.message.trim(), false]);
+  sheet.appendRow([new Date(now_()), safeText_(entry.name.trim()), safeText_(entry.message.trim()), false]);
   sheet.getRange(sheet.getLastRow(), 4).insertCheckboxes();
   return { ok: true };
 }

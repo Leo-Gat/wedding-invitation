@@ -3,8 +3,16 @@ import { createFakeApi } from './fake-api.js';
 
 const NETWORK = { ok: false, reason: 'network' };
 
-export function createApi({ apiUrl, fetchImpl = (...a) => fetch(...a), timeoutMs = 15000, fake = {} } = {}) {
-  if (!apiUrl) return createFakeApi(fake);
+const LOCAL_HOSTS = ['localhost', '127.0.0.1', '::1', '[::1]', ''];
+
+export function createApi({ apiUrl, fetchImpl = (...a) => fetch(...a), timeoutMs = 15000, fake = {}, hostname } = {}) {
+  if (!apiUrl) {
+    // 가짜 서버는 내 컴퓨터에서 미리 볼 때만. 올린 사이트에서 주소가 비어 있으면 회신을 받은 척하지 않는다.
+    const host = hostname ?? globalThis.location?.hostname ?? 'localhost';
+    if (LOCAL_HOSTS.includes(host)) return createFakeApi(fake);
+    const fail = async () => NETWORK;
+    return { status: fail, submitRsvp: fail, guestbook: fail, postGuestbook: fail };
+  }
 
   async function call(url, init = {}) {
     const ctrl = new AbortController();

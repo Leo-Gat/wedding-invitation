@@ -64,8 +64,11 @@ const FIELD_MESSAGE = {
 
 const CHECK_AGAIN = '다시 한번 확인해 주세요.';
 
-export function reasonMessage(reason, wave, field) {
+export function reasonMessage(reason, wave, field, previous) {
   if (reason === 'network') return '연결이 잠시 불안해요. 다시 보내 주세요.';
+  if ((reason === 'full' || reason === 'closed') && previous?.attend === 'performance') {
+    return `지금 공연 인원 ${previous.count}명은 그대로예요. 더 늘릴 자리는 없어요.`;
+  }
   if (reason === 'full') return wave === 1 ? '공연 자리가 모두 찼어요. 결혼전시로 함께해 주시겠어요?' : CHECK_AGAIN;
   if (reason === 'closed') return wave === 1 ? '공연 회신은 2월 24일까지였어요. 결혼전시로 함께해 주시겠어요?' : CHECK_AGAIN;
   if (reason === 'invalid') return FIELD_MESSAGE[field] || CHECK_AGAIN;

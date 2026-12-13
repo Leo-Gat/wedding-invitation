@@ -75,3 +75,11 @@ test('createApi: 네트워크 오류·제한 시간 초과는 network', async ()
   const bad = createApi({ apiUrl: 'https://x/exec', fetchImpl: async () => ({ ok: false, json: async () => ({}) }) });
   assert.deepEqual(await bad.guestbook(), { ok: false, reason: 'network' });
 });
+
+test('createApi: apiUrl이 비어도 localhost가 아니면 가짜 서버를 쓰지 않음', async () => {
+  const live = createApi({ apiUrl: '', hostname: 'someone.github.io' });
+  assert.deepEqual(await live.status('test'), { ok: false, reason: 'network' });
+  assert.deepEqual(await live.submitRsvp(perf()), { ok: false, reason: 'network' });
+  const local = createApi({ apiUrl: '', hostname: '127.0.0.1' });
+  assert.equal((await local.status('test')).ok, true);
+});

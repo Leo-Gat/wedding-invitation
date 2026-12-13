@@ -57,3 +57,12 @@ test('reasonMessage: 1차 정원·기간 안내와 칸별 문구', () => {
   assert.match(reasonMessage('invalid', 1, 'mealCount'), /식사 인원/);
   assert.match(reasonMessage('invalid', 1, 'name'), /성함/);
 });
+
+test('reasonMessage: 이미 공연 자리가 있는 손님에게는 자리가 그대로라고 알림', () => {
+  const prev = { attend: 'performance', count: 3 };
+  for (const r of ['full', 'closed']) {
+    const m = reasonMessage(r, 1, undefined, prev);
+    assert.equal(m, '지금 공연 인원 3명은 그대로예요. 더 늘릴 자리는 없어요.');
+  }
+  assert.match(reasonMessage('full', 1, undefined, { attend: 'exhibition', count: 2 }), /결혼전시로/);
+});

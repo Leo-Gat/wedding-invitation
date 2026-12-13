@@ -98,10 +98,11 @@ test('잠금: 읽기·판단·쓰기가 잠금 안에서, 거절돼도 풀림', 
   const { key, post, gas } = boot();
   gas.lockLog.length = 0;
   post(rsvp({ key }));
-  assert.deepEqual(gas.lockLog, ['lock', 'read', 'append', 'unlock']);
+  // 실제 Apps Script는 쓰기를 모아 두므로 잠금을 풀기 전에 flush해야 다음 사람이 읽는다.
+  assert.deepEqual(gas.lockLog, ['lock', 'read', 'append', 'flush', 'unlock']);
   gas.lockLog.length = 0;
   post(rsvp({ key: 'wrong' }));
-  assert.deepEqual(gas.lockLog, ['lock', 'read', 'unlock']);
+  assert.deepEqual(gas.lockLog, ['lock', 'read', 'flush', 'unlock']);
 });
 
 test('시트에 손으로 넣은 회신ID 빈 줄도 각각 한 사람으로 센다', () => {
@@ -145,4 +146,35 @@ test('알 수 없는 요청과 깨진 본문은 invalid', () => {
   assert.equal(get({ action: 'nope' }).ok, false);
   const res = JSON.parse(G.doPost({ postData: { contents: '{깨짐' } }).getContent());
   assert.deepEqual(res, { ok: false, reason: 'invalid', field: 'body' });
+});
+
+test('시트 자동 변환: 입장 시각이 시간 값으로 바뀌지 않고 집계에 잡힘', () => {
+  const { post, sheet } = boot();
+  post(rsvp({ attend: 'exhibition', entryTime: '16:30', count: 2, meal: true, mealCount: 2 }));
+  post(rsvp({ attend: 'exhibition', entryTime: '16:30', count: 1, meal: false, mealCount: 0 }));
+  assert.equal(sheet('회신').rows[1][8], '16:30');
+  assert.deepEqual(sheet('집계').rows.find((x) => x[0] === '전시 16:30'), ['전시 16:30', 3, 2]);
+});
+
+test('시트 자동 변환: 손으로 넣은 시간 값(Date) 입장 시각도 센다', () => {
+  const { post, sheet } = boot();
+  sheet('회신').rows.push([new Date(BEFORE), '', 2, '신부측', '손님', '', '전시', 2, new Date(1899, 11, 30, 17, 0), '예', 2]);
+  post(rsvp({ attend: 'exhibition', entryTime: '17:00', count: 1, meal: false, mealCount: 0 }));
+  assert.deepEqual(sheet('집계').rows.find((x) => x[0] === '전시 17:00'), ['전시 17:00', 3, 2]);
+});
+
+test('시트 자동 변환: 하이픈 없는 전화번호의 앞 0이 남음', () => {
+  const { post, sheet } = boot();
+  post(rsvp({ attend: 'exhibition', entryTime: '16:00', phone: '01012345678' }));
+  assert.equal(sheet('회신').rows[1][5], '01012345678');
+});
+
+test('시트 자동 변환: =로 시작하는 이름·글이 수식이 되지 않음', () => {
+  const { get, post, sheet } = boot();
+  post(rsvp({ attend: 'absent', name: '=IMAGE(1)' }));
+  assert.equal(String(sheet('회신').rows[1][4]).replace(/^'/, ''), '=IMAGE(1)');
+  post({ action: 'guestbook', name: '+친구', message: '=)' });
+  const e = get({ action: 'guestbook' }).entries[0];
+  assert.equal(e.name, '+친구');
+  assert.equal(e.message, '=)');
 });

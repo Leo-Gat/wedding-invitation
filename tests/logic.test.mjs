@@ -205,3 +205,18 @@ test('publicGuestbook: 숨김 빼고 최신순, 키는 name·message·date만', 
     { name: '가', message: '첫째', date: '2027.03.01' },
   ]);
 });
+
+test('latestByRespondent: 시트를 정렬해도 시각이 가장 늦은 회신을 씀', () => {
+  const late = { ...row('AAAAAAAA', 'absent'), time: Date.parse('2027-01-10T00:00:00+09:00') };
+  const early = { ...row('AAAAAAAA', 'performance', 5), time: Date.parse('2027-01-05T00:00:00+09:00') };
+  const latest = plain(L.latestByRespondent([late, early]));
+  assert.equal(latest.length, 1);
+  assert.equal(latest[0].attend, 'absent');
+  assert.equal(L.seatsTaken([late, early]), 0);
+});
+
+test('decideRsvp: 마감 뒤 판단도 시각이 가장 늦은 회신 기준', () => {
+  const late = { ...row('resp-new-0001', 'performance', 2), time: Date.parse('2027-01-10T00:00:00+09:00') };
+  const early = { ...row('resp-new-0001', 'performance', 5), time: Date.parse('2027-01-05T00:00:00+09:00') };
+  assert.equal(L.decideRsvp([late, early], req('performance', { count: 4, mealCount: 4 }), AFTER, 120).reason, 'closed');
+});
