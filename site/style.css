@@ -76,7 +76,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .cover .hand-word { font-size: 40px; letter-spacing: 1px; }
 .cover .hand-date { font-size: 22px; letter-spacing: 4px; margin-top: 6px; }
 .cover .names {
-  font-family: var(--font-title);
+  font-family: 'Hahmlet', var(--font-title);
+  font-weight: 300;
   font-size: 26px;
   margin: 32px 0 6px;
   letter-spacing: 0.04em;

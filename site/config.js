@@ -52,7 +52,7 @@ export const CONFIG = {
 
   // 사진은 원본을 줄인 웹용 사본(img/). 원본은 따로 보관한다.
   photos: {
-    cover: 'img/illustration.jpg',
+    cover: 'img/illustration-pastel.jpg',
     gallery: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13].map((i) => ({ src: `img/photo-${i}.jpg`, medium: `img/photo-${i}-m.jpg` })),
   },
 };
