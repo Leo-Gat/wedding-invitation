@@ -82,7 +82,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   margin: 32px 0 6px;
   letter-spacing: 0.04em;
 }
-.cover .names .amp { color: var(--accent); margin: 0 10px; font-size: 26px; }
+.cover .names .amp { color: var(--accent); margin: 0 8px; font-size: 21px; }
 
 /* 공연/전시 안내 카드 */
 .ways { display: grid; gap: 14px; text-align: left; }
