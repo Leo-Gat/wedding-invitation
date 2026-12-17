@@ -61,9 +61,16 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 /* 표지 */
 .cover { padding: 0 0 48px; text-align: center; }
-.cover img { width: 100%; height: auto; }
+.cover img { width: 50%; height: auto; margin: 0 auto; padding-top: 32px; }
 /* 흰 바탕 그림은 아이보리 바탕에 녹아들게(흰색만 사라지고 선은 그대로). */
-.cover img[src*="illustration"] { mix-blend-mode: multiply; }
+.cover img[src*="illustration"] {
+  mix-blend-mode: multiply;
+  /* 크기를 줄이면 그림 바탕의 네모 테두리가 보여서 가장자리를 살짝 흐리게. */
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent), linear-gradient(to bottom, transparent, #000 4%, #000 96%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent), linear-gradient(to bottom, transparent, #000 4%, #000 96%, transparent);
+  mask-composite: intersect;
+}
 .cover .names {
   font-family: var(--font-title);
   font-size: 26px;
