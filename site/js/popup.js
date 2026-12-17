@@ -51,7 +51,7 @@ export function initPopup(api, initialStatus, key) {
   sheet.append(close, head, fieldsBox, message, submit);
   overlay.append(sheet);
 
-  const fab = el('button', { class: 'rsvp-fab', type: 'button' }, '참석 여부 다시 알려 주기');
+  const fab = el('button', { class: 'rsvp-fab', type: 'button' }, '참석 여부 등록 RSVP');
   document.body.append(overlay, fab);
 
   // 작은 부품

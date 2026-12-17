@@ -194,7 +194,11 @@ function renderGallery(config) {
 // 보이는 섹션마다 바탕색을 번갈아 칠한다(차수에 따라 보이는 섹션 수가 달라서 그때그때 다시 칠한다).
 function paintSections() {
   const shown = [...document.querySelectorAll('.page > section.section')].filter((sec) => getComputedStyle(sec).display !== 'none');
-  shown.forEach((sec, i) => sec.classList.toggle('soft', i % 2 === 0));
+  let soft = false;
+  shown.forEach((sec, i) => {
+    if (i === 0 || !sec.classList.contains('program-cont')) soft = !soft; // 이어지는 섹션(2부)은 앞 섹션과 같은 색
+    sec.classList.toggle('soft', soft);
+  });
 }
 
 // 차수에 따라 달라지는 부분만(1차: 1부·2부 안내, 2차: 결혼전시 안내). 서버 응답이 오면 다시 부른다.
