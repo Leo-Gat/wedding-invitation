@@ -76,13 +76,13 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .cover .hand-word { font-size: 40px; letter-spacing: 1px; }
 .cover .hand-date { font-size: 22px; letter-spacing: 4px; margin-top: 6px; }
 .cover .names {
-  font-family: 'Hahmlet', var(--font-title);
+  font-family: 'Gaegu', var(--font-title);  /* 손글씨: 위 Welcome과 어울리게 */
   font-weight: 300;
-  font-size: 26px;
+  font-size: 32px;
   margin: 32px 0 6px;
   letter-spacing: 0.04em;
 }
-.cover .names .amp { color: var(--accent); margin: 0 10px; font-size: 20px; }
+.cover .names .amp { color: var(--accent); margin: 0 10px; font-size: 26px; }
 
 /* 공연/전시 안내 카드 */
 .ways { display: grid; gap: 14px; text-align: left; }
