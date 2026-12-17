@@ -219,7 +219,7 @@ body:not([data-wave='1']) [data-wave-only='1'], body[data-wave='1'] [data-wave-o
 }
 .rsvp-close { position: absolute; top: 12px; right: 10px; background: none; border: 0; font-size: 30px; line-height: 1; color: var(--text); padding: 6px 10px; }
 .rsvp-title { font-family: var(--font-title); font-size: 21px; margin: 0; }
-.rsvp-sub { margin: 4px 0 16px; font-size: 13.5px; color: var(--text-soft); }
+.rsvp-sub { margin: 6px 0 18px; font-size: 13px; line-height: 1.7; color: var(--text-soft); white-space: pre-line; word-break: keep-all; }
 .rsvp-fields { text-align: left; }
 .rsvp-side { padding-bottom: 12px; margin-bottom: 6px; border-bottom: 1px dashed var(--line); }
 .rsvp-side button { padding: 12px 0; font-size: 15px; }

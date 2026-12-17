@@ -32,6 +32,10 @@ function blankForm() {
   return { attend: null, side: null, name: '', phone: '', count: '', meal: null, entryTime: null };
 }
 
+// 팝업 제목 아래 안내 (12/17 의신 문구). 1차는 공연 회신을 받는 동안만, 그 밖에는 2차 문구.
+const SUB_WAVE1 = '두 사람의 첫 장에 소중한 자리를 미리 마련해 두려 합니다.\n2월 24일까지 참석 여부를 전해 주세요.';
+const SUB_WAVE2 = '편하신 시간에 오셔서 저희의 시간을 함께 거닐어 주세요.\n오시는 시간을 미리 남겨 주시면 기쁘게 맞이하겠습니다.';
+
 export function initPopup(api, initialStatus, key) {
   let status = initialStatus;
   let saved = load('rsvp');
@@ -85,7 +89,7 @@ export function initPopup(api, initialStatus, key) {
   function render() {
     const choices = popupChoices(status, saved?.attend);
     if (form.attend && !choices.includes(form.attend)) form.attend = null;
-    sub.textContent = status.wave === 1 && status.performanceOpen ? '2월 24일까지 알려 주세요' : '함께하실지 알려 주세요';
+    sub.textContent = status.wave === 1 && status.performanceOpen ? SUB_WAVE1 : SUB_WAVE2;
 
     fieldsBox.replaceChildren();
     const side = toggleGroup('측', [['bride', '신부측'], ['groom', '신랑측']], form.side, (v) => { form.side = v; render(); });
