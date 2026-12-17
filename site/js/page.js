@@ -194,9 +194,9 @@ function renderGallery(config) {
 // 보이는 섹션마다 바탕색을 번갈아 칠한다(차수에 따라 보이는 섹션 수가 달라서 그때그때 다시 칠한다).
 function paintSections() {
   const shown = [...document.querySelectorAll('.page > section.section')].filter((sec) => getComputedStyle(sec).display !== 'none');
-  let soft = false;
-  shown.forEach((sec, i) => {
-    if (i === 0 || !sec.classList.contains('program-cont')) soft = !soft; // 이어지는 섹션(2부)은 앞 섹션과 같은 색
+  let soft = false; // 표지는 기본 바탕
+  shown.forEach((sec) => {
+    if (!sec.classList.contains('cont')) soft = !soft; // .cont(인사말, 2부)는 앞 섹션과 같은 색으로 이어진다
     sec.classList.toggle('soft', soft);
   });
 }
