@@ -113,7 +113,10 @@ body:not([data-wave='1']) [data-wave-only='1'], body[data-wave='1'] [data-wave-o
   display: inline-flex; width: 32px; height: 32px; align-items: center; justify-content: center;
   border-radius: 50%; background: var(--accent-dark); color: #fff;
 }
-.dday { margin: 16px 0 0; font-family: 'Corinthia', cursive; font-size: 58px; line-height: 1.1; color: var(--accent); } /* 펜촉으로 쓴 듯한 아주 가는 필기체, 연갈색 */
+.dday { margin: 18px 0 0; font-family: 'Pinyon Script', cursive; font-size: 50px; line-height: 1.2; color: #c4ae90; } /* 고급스러운 필기체, 더 연한 갈색 */
+/* 글꼴 굵기가 하나뿐이라, 바탕색 테두리로 획 가장자리를 깎아 더 가늘게 보이게 한다 */
+.section .dday { -webkit-text-stroke: 0.6px var(--bg); }
+.section.soft .dday { -webkit-text-stroke-color: var(--bg-soft); }
 
 /* 오시는 길 */
 .venue-name { font-family: var(--font-title); font-size: 19px; font-weight: 700; margin: 0; }
