@@ -42,17 +42,14 @@ export const CONFIG = {
   },
 
   greeting: [
-    '서로의 이야기를 오래 들어 온 두 사람이',
-    '이제 하나의 이야기를 함께 써 가려 합니다.',
-    '',
-    '귀한 걸음 하시어',
-    '그 첫 장을 함께 열어 주시면',
-    '더없는 기쁨으로 간직하겠습니다.',
+    '오래도록 서로의 이야기를 들어 온 두 사람이',
+    '이제 하나의 이야기를 시작합니다.',
+    '그 첫 장을 함께 열어 주시면 더없는 기쁨이겠습니다.',
   ].join('\n'),
 
   // 사진은 원본을 줄인 웹용 사본(img/). 원본은 따로 보관한다.
   photos: {
-    cover: 'img/illustration-pastel.jpg',
+    cover: 'img/illustration.jpg',
     gallery: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13].map((i) => ({ src: `img/photo-${i}.jpg`, medium: `img/photo-${i}-m.jpg` })),
   },
 };
