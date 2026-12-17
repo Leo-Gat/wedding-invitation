@@ -16,7 +16,7 @@ function loadSdk(key) {
 function findPlace(kakao, venue) {
   if (venue.lat && venue.lng) return Promise.resolve(new kakao.maps.LatLng(venue.lat, venue.lng));
   return new Promise((resolve, reject) => {
-    new kakao.maps.services.Geocoder().addressSearch(venue.address, (result, status) => {
+    new kakao.maps.services.Geocoder().addressSearch(venue.mapAddress || venue.address, (result, status) => {
       if (status === kakao.maps.services.Status.OK && result[0]) resolve(new kakao.maps.LatLng(result[0].y, result[0].x));
       else reject(new Error('address'));
     });

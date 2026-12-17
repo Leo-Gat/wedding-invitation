@@ -1,6 +1,6 @@
 // 본문 그리기. 하객이 쓴 글이 아니어도 값은 모두 textContent로 넣는다.
 import { renderKakaoMap } from './kakao-map.js';
-import { daysUntil, monthGrid } from './rules.js';
+import { daysUntil, ddayLabel, monthGrid } from './rules.js';
 
 const pick = (obj, path) => path.split('.').reduce((o, k) => (o == null ? o : o[k]), obj);
 
@@ -38,15 +38,10 @@ function renderCalendar(config) {
   }
   document.getElementById('calendar').replaceChildren(table);
 
-  const left = daysUntil(config.eventDate, Date.now());
+  // 달력 아래 손글씨로 D-128처럼. 예식이 지나면 숨긴다.
   const dday = document.getElementById('dday');
-  if (left > 0) {
-    dday.replaceChildren('두 사람의 결혼식이 ', el('b', {}, `${left}일`), ' 남았어요');
-  } else if (left === 0) {
-    dday.textContent = '오늘, 두 사람이 결혼해요';
-  } else {
-    dday.hidden = true;
-  }
+  dday.textContent = ddayLabel(daysUntil(config.eventDate, Date.now()));
+  dday.hidden = !dday.textContent;
 }
 
 function renderMap(config) {
@@ -54,6 +49,12 @@ function renderMap(config) {
   document.getElementById('map-naver').href = `https://map.naver.com/p/search/${q}`;
   document.getElementById('map-kakao').href = `https://map.kakao.com/link/search/${q}`;
   document.getElementById('map-tmap').href = `tmap://search?name=${q}`;
+}
+
+function renderAddressCopy(config) {
+  document.getElementById('copy-address').addEventListener('click', async () => {
+    showToast((await copyText(config.venue.address)) ? '주소를 복사했어요' : '길게 눌러 복사해 주세요');
+  });
 }
 
 function renderParents(side, id) {
@@ -190,12 +191,16 @@ function renderGallery(config) {
   });
 }
 
-// 차수에 따라 달라지는 부분만. 서버 응답이 오면 다시 부른다.
+// 보이는 섹션마다 바탕색을 번갈아 칠한다(차수에 따라 보이는 섹션 수가 달라서 그때그때 다시 칠한다).
+function paintSections() {
+  const shown = [...document.querySelectorAll('.page > section.section')].filter((sec) => getComputedStyle(sec).display !== 'none');
+  shown.forEach((sec, i) => sec.classList.toggle('soft', i % 2 === 0));
+}
+
+// 차수에 따라 달라지는 부분만(1차: 1부·2부 안내, 2차: 결혼전시 안내). 서버 응답이 오면 다시 부른다.
 export function applyStatus(status) {
-  const wave2 = status.wave !== 1;
-  document.body.dataset.wave = String(status.wave);
-  document.getElementById('ways-tag').textContent = wave2 ? 'EXHIBITION' : 'TWO WAYS';
-  document.getElementById('ways-title').textContent = wave2 ? '결혼전시로 초대합니다' : '이날은 두 가지로 함께하실 수 있어요';
+  document.body.dataset.wave = String(status.wave === 1 ? 1 : 2);
+  paintSections();
 }
 
 // 서버를 기다리지 않고 바로 그린다(Apps Script 첫 응답은 몇 초 걸릴 수 있다).
@@ -209,6 +214,7 @@ export function renderPage(config) {
 
   renderCalendar(config);
   renderMap(config);
+  renderAddressCopy(config);
   renderKakaoMap(config, document.getElementById('kakao-map'));
   renderParents(config.groom, 'groom-parents');
   renderParents(config.bride, 'bride-parents');

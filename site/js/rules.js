@@ -40,6 +40,12 @@ export function daysUntil(targetIso, nowMs) {
   return Date.UTC(y, m - 1, d) / DAY - kstDayNumber(nowMs);
 }
 
+// 달력 아래 손글씨 디데이. 예식이 지나면 아무것도 쓰지 않는다.
+export function ddayLabel(left) {
+  if (left > 0) return `D-${left}`;
+  return left === 0 ? 'D-Day' : '';
+}
+
 export function monthGrid(year, month) {
   const first = new Date(Date.UTC(year, month - 1, 1)).getUTCDay();
   const last = new Date(Date.UTC(year, month, 0)).getUTCDate();

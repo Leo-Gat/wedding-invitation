@@ -33,65 +33,60 @@
   </section>
 
   <!-- 인사말 -->
-  <section class="section">
-    <p class="tag">INVITATION</p>
-    <h2 class="title">초대합니다</h2>
+  <section class="section greeting">
     <p class="body" data-bind="greeting"></p>
-  </section>
-
-  <!-- 공연/전시 안내 -->
-  <section class="section soft">
-    <p class="tag" id="ways-tag">TWO WAYS</p>
-    <h2 class="title" id="ways-title">이날은 두 가지로 함께하실 수 있어요</h2>
-    <div class="ways">
-      <article class="way performance">
-        <h3>결혼공연</h3>
-        <p class="time">오후 2시 ~ 3시 30분</p>
-        <ul><li>1층 공연장</li></ul>
-        <p class="flow">공연(약 90분) → 식사</p>
-      </article>
-      <article class="way exhibition">
-        <h3>결혼전시</h3>
-        <p class="time">오후 4시 ~ 6시</p>
-        <ul><li>3층 라운지</li><li>입장 4:00 / 4:30 / 5:00</li></ul>
-        <p class="flow">신랑신부와 포토존 사진 → 전시회 관람 → 식사</p>
-        <p class="note">5시 30분 전에 오셔야 식사하실 수 있어요</p>
-      </article>
-    </div>
   </section>
 
   <!-- 달력·디데이 -->
   <section class="section">
-    <p class="tag">DATE</p>
+    <p class="tag tag-mixed">Wedding DATE</p>
     <h2 class="title" data-bind="dateText"></h2>
     <div class="calendar" id="calendar"></div>
     <p class="dday" id="dday"></p>
   </section>
 
-  <!-- 오시는 길 -->
-  <section class="section">
-    <p class="tag">LOCATION</p>
-    <h2 class="title">오시는 길</h2>
-    <div class="map-box" id="kakao-map" role="region" aria-label="서울시 어울림플라자 지도" hidden></div>
-    <div class="map-links">
-      <a id="map-naver" target="_blank" rel="noopener">네이버지도</a>
-      <a id="map-kakao" target="_blank" rel="noopener">카카오맵</a>
-      <a id="map-tmap">티맵</a>
-    </div>
-    <p class="venue-name" data-bind="venue.name"></p>
-    <p class="small" data-bind="venue.address"></p>
-    <div class="info-list">
-      <div><b>들어오는 문</b><span data-bind="venue.entrance"></span></div>
-      <div><b>교통·주차</b><span data-bind="venue.transit"></span></div>
+  <!-- 1차 링크: 1부 결혼공연 -->
+  <section class="section program" data-wave-only="1">
+    <p class="program-intro">저희 결혼식은 두 가지 프로그램으로 이어집니다.
+편하신 시간과 방식으로 함께해 주세요.</p>
+    <div class="program-block">
+      <h3 class="program-title">1부 결혼공연</h3>
+      <p class="program-en">THE WEDDING PERFORMANCE</p>
+      <dl class="program-info">
+        <div><dt>시간</dt><dd>오후 2:00 – 3:30</dd></div>
+        <div><dt>장소</dt><dd>B동 B1층 공연장 (1층 로비 입장)</dd></div>
+      </dl>
+      <p class="program-note">· 공연은 약 90분간 진행되며, 마친 뒤 식사로 모시겠습니다.</p>
     </div>
   </section>
 
-  <!-- 식사 안내 -->
-  <section class="section soft">
-    <p class="tag">MEAL</p>
-    <h2 class="title">식사 안내</h2>
-    <p class="body">3층 식당에서 뷔페로 대접해요.
-결혼전시로 오시는 분은 5시 30분 전에 오셔야 식사하실 수 있어요.</p>
+  <!-- 1차 링크: 2부 결혼전시 -->
+  <section class="section program" data-wave-only="1">
+    <div class="program-block">
+      <h3 class="program-title">2부 결혼전시</h3>
+      <p class="program-en">THE WEDDING EXHIBITION</p>
+      <dl class="program-info">
+        <div><dt>시간</dt><dd>오후 4:00 – 6:00</dd></div>
+        <div><dt>장소</dt><dd>B동 3층 대회의실</dd></div>
+      </dl>
+      <p class="program-note">· 2부부터 오시는 분들은 아래 안내(또는 참석 여부 확인)를 통해 입장 시간을 선택해 주세요. 식사는 6시까지이니 여유롭게 즐기기 위해 5시까지 와 주시면 감사하겠습니다.</p>
+    </div>
+  </section>
+
+  <!-- 2차 링크: 결혼전시 -->
+  <section class="section program" data-wave-only="2">
+    <p class="program-intro">저희의 이야기를 담은 작은 전시와 함께
+소중한 분들을 모시고자 합니다.
+편하신 시간에 오셔서 축하의 마음을 나눠 주세요.</p>
+    <div class="program-block">
+      <h3 class="program-title">결혼전시</h3>
+      <p class="program-en">THE WEDDING EXHIBITION</p>
+      <dl class="program-info">
+        <div><dt>시간</dt><dd>오후 4:00 – 6:00</dd></div>
+        <div><dt>장소</dt><dd>B동 3층 대회의실</dd></div>
+      </dl>
+      <p class="program-note">· 정성껏 준비한 식사가 6시까지 이어지오니, 여유롭게 즐기실 수 있도록 늦어도 5시까지는 와 주시면 감사하겠습니다.</p>
+    </div>
   </section>
 
   <!-- 신랑·신부 소개 -->
@@ -114,8 +109,7 @@
 
   <!-- 사진 -->
   <section class="section">
-    <p class="tag">GALLERY</p>
-    <h2 class="title">사진</h2>
+    <p class="tag tag-only">GALLERY</p>
     <div class="slider" id="gallery" role="region" aria-roledescription="carousel" aria-label="사진">
       <div class="slides"></div>
       <div class="slider-bar">
@@ -127,19 +121,45 @@
   </section>
 
   <!-- 마음 전하실 곳 -->
-  <section class="section soft">
+  <section class="section">
     <p class="tag">ACCOUNT</p>
     <h2 class="title">마음 전하실 곳</h2>
     <div class="accounts">
       <details id="accounts-bride"><summary>신부측</summary></details>
       <details id="accounts-groom"><summary>신랑측</summary></details>
     </div>
+    <p class="fine-note">예식장 사정상 화환 반입이 어려운 관계로, 축하 화환은 정중히 사양합니다. 따뜻한 마음만 감사히 받겠습니다.</p>
   </section>
 
-  <!-- 방명록 -->
-  <section class="section" id="guestbook">
-    <p class="tag">GUESTBOOK</p>
-    <h2 class="title">축하 한마디</h2>
+  <!-- 오시는 길 -->
+  <section class="section location">
+    <p class="tag tag-only">LOCATION</p>
+    <p class="venue-name" data-bind="venue.name"></p>
+    <p class="venue-address"><span id="venue-address" data-bind="venue.address"></span><button type="button" class="icon-btn" id="copy-address" aria-label="주소 복사"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button></p>
+    <div class="map-full" id="kakao-map" role="region" aria-label="서울시 어울림플라자 지도" hidden></div>
+    <div class="map-links">
+      <a id="map-kakao" target="_blank" rel="noopener">카카오맵</a>
+      <a id="map-naver" target="_blank" rel="noopener">네이버지도</a>
+      <a id="map-tmap">티맵</a>
+    </div>
+
+    <div class="entry-box" data-wave-only="1">
+      <p class="entry-title">입장 안내 (오시는 문)</p>
+      <p>· 1부 결혼공연: B동 1층 로비로 입장해 주세요. (B1층 공연장 연결)</p>
+      <p>· 2부 결혼전시: B동 3층 대회의실로 바로 오시면 됩니다.</p>
+      <p class="entry-sub">(주차장/정문에서 오시는 경우, 안내 표지판을 따라 B동으로 이동해 주세요.)</p>
+    </div>
+    <div class="entry-box" data-wave-only="2">
+      <p class="entry-title">입장 안내 (오시는 문)</p>
+      <p>· 야외 엘리베이터를 이용해 B동 3층 대회의실로 오시면 됩니다. (건물 입구 안내 표지판 참고)</p>
+    </div>
+
+    <ul class="transit">
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="13" rx="3"/><path d="M5 10h14M8 16l-2 4M16 16l2 4"/><circle cx="8.6" cy="13" r=".6"/><circle cx="15.4" cy="13" r=".6"/></svg><div><b>지하철</b><span>9호선 등촌역 1번 출구, 도보 5분</span></div></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="14" rx="2.5"/><path d="M4 11h16M7.5 17v3M16.5 17v3M8 6.5h8"/><circle cx="8" cy="14" r=".6"/><circle cx="16" cy="14" r=".6"/></svg><div><b>버스</b><span>건물 바로 앞 정류장, 도보 1분. 노선은 위 지도 앱에서 확인해 주세요.</span></div></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 16v-3.5L6 7h12l2.5 5.5V16z"/><path d="M3.5 12.5h17"/><circle cx="7.5" cy="16.5" r="1.6"/><circle cx="16.5" cy="16.5" r="1.6"/></svg><div><b>자차</b><span>내비게이션에 '서울시 어울림플라자'를 검색, 건물 내 지하 3~4층 주차장</span></div></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="4" r="1.6"/><path d="M10 7.5v6h5.5l2 5.5"/><path d="M10 10.5h4.5"/><path d="M7.2 11.2a5.6 5.6 0 1 0 7.6 6.3"/></svg><div><b>휠체어</b><span>이동이 불편하신 분은 어울림플라자 누리집에서 역 및 정류장부터 동행 도움을 미리 예약하실 수 있어요.</span></div></li>
+    </ul>
   </section>
 
   <p class="footer">이현민 · 김의신</p>

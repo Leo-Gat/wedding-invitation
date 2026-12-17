@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ATTEND_LABEL, choicesFor, fieldsFor, toPayload, daysUntil, monthGrid, reasonMessage } from '../site/js/rules.js';
+import { ATTEND_LABEL, choicesFor, fieldsFor, toPayload, daysUntil, ddayLabel, monthGrid, reasonMessage } from '../site/js/rules.js';
 
 test('choicesFor: 1차·열림만 세 갈래', () => {
   assert.deepEqual(choicesFor({ wave: 1, performanceOpen: true }), ['performance', 'exhibition', 'absent']);
@@ -75,4 +75,11 @@ test('reasonMessage: 이미 공연 자리가 있는 손님에게는 자리가 �
     assert.equal(m, '지금 공연 인원 3명은 그대로예요. 더 늘릴 자리는 없어요.');
   }
   assert.match(reasonMessage('full', 1, undefined, { attend: 'exhibition', count: 2 }), /결혼전시로/);
+});
+
+test('ddayLabel: 남은 날은 D-숫자, 당일은 D-Day, 지나면 빈칸', () => {
+  assert.equal(ddayLabel(128), 'D-128');
+  assert.equal(ddayLabel(1), 'D-1');
+  assert.equal(ddayLabel(0), 'D-Day');
+  assert.equal(ddayLabel(-1), '');
 });

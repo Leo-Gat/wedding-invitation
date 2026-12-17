@@ -2,8 +2,8 @@
 import { ATTEND_LABEL, popupChoices, fieldsFor, toPayload, reasonMessage, missingField } from './rules.js';
 
 const SUB_LABEL = {
-  performance: '오후 2시 · 1층 공연장 (90분) → 3층 식사',
-  exhibition: '오후 4시 ~ 6시 · 3층 라운지',
+  performance: '오후 2시 · B동 B1층 공연장 (90분) → 식사',
+  exhibition: '오후 4시 ~ 6시 · B동 3층 대회의실',
 };
 
 const SUBMIT_LABEL = '참석 여부 보내기';
@@ -100,7 +100,7 @@ export function initPopup(api, initialStatus, key) {
     const fields = fieldsFor(form.attend);
 
     if (fields.includes('entryTime')) {
-      fieldsBox.append(row('입장 시각', toggleGroup('입장 시각', [['16:00', '4:00'], ['16:30', '4:30'], ['17:00', '5:00']], form.entryTime, (v) => { form.entryTime = v; render(); }), '5시 30분 전에 오셔야 식사하실 수 있어요'));
+      fieldsBox.append(row('입장 시각', toggleGroup('입장 시각', [['16:00', '4:00'], ['16:30', '4:30'], ['17:00', '5:00']], form.entryTime, (v) => { form.entryTime = v; render(); }), '식사는 6시까지예요. 5시까지 와 주시면 여유로워요'));
     }
     fieldsBox.append(row('성함', textInput('name', { type: 'text', maxlength: '30', autocomplete: 'name' })));
     if (fields.includes('phone')) {

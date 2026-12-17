@@ -1,10 +1,9 @@
-// 시작점: 차수를 알아 오고, 본문·팝업·방명록을 띄운다.
+// 시작점: 차수를 알아 오고, 본문·팝업을 띄운다.
 import { CONFIG } from '../config.js';
 import { createApi } from './api.js';
 import { fakeOptionsFromSearch } from './fake-api.js';
 import { renderPage, applyStatus } from './page.js';
 import { initPopup } from './popup.js';
-import { initGuestbook } from './guestbook.js';
 
 const params = new URLSearchParams(location.search);
 const key = params.get('k') || '';
@@ -15,7 +14,6 @@ const provisional = { ok: true, wave: key ? 1 : 2, performanceOpen: Boolean(key)
 renderPage(CONFIG);
 applyStatus(provisional);
 const popup = initPopup(api, provisional, key);
-initGuestbook(api, document.getElementById('guestbook'));
 
 export const ready = api.status(key).then((status) => {
   if (status.ok) {
