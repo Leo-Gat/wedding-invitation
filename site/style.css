@@ -57,7 +57,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 .body { color: var(--text-soft); white-space: pre-line; margin: 0; }
 .small { font-size: 13px; color: var(--text-soft); }
-.greeting { padding-top: 8px; }              /* 표지에 바로 이어지는 인사말 */
+.greeting { padding-top: 8px; }
+.gallery { padding-top: 0; }                 /* 소개에 바로 이어지는 사진 */              /* 표지에 바로 이어지는 인사말 */
 .tag-mixed { letter-spacing: 0.18em; }       /* 'Wedding DATE'처럼 대소문자를 섞은 꼬리표 */
 .tag-only { margin-bottom: 22px; }            /* 제목 없이 꼬리표만 있을 때 */
 /* 차수별로 다른 칸: 1차(공연+전시) / 2차(전시만) */
