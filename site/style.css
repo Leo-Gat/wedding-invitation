@@ -113,7 +113,7 @@ body:not([data-wave='1']) [data-wave-only='1'], body[data-wave='1'] [data-wave-o
   display: inline-flex; width: 32px; height: 32px; align-items: center; justify-content: center;
   border-radius: 50%; background: var(--accent-dark); color: #fff;
 }
-.dday { margin: 18px 0 0; font-family: 'Pinyon Script', cursive; font-size: 50px; line-height: 1.2; color: #c4ae90; } /* 고급스러운 필기체, 더 연한 갈색 */
+.dday { margin: 40px 0 0; font-family: 'Pinyon Script', cursive; font-size: 64px; line-height: 1.2; color: #c4ae90; } /* 고급스러운 필기체, 더 연한 갈색 */
 /* 글꼴 굵기가 하나뿐이라, 바탕색 테두리로 획 가장자리를 깎아 더 가늘게 보이게 한다 */
 .section .dday { -webkit-text-stroke: 0.6px var(--bg); }
 .section.soft .dday { -webkit-text-stroke-color: var(--bg-soft); }
@@ -146,12 +146,12 @@ body:not([data-wave='1']) [data-wave-only='1'], body[data-wave='1'] [data-wave-o
 
 /* 신랑·신부 소개 */
 .profiles { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-/* 표지 그림에서 잘라 낸 얼굴·어깨. 흰 바탕은 곱하기로 섹션 색에 녹이고, 아래·양옆은 흐리게. */
+/* 표지 그림을 선만 남긴 스케치로 바꿔 잘라 낸 얼굴. 흰 바탕은 곱하기로 섹션 색에 녹이고, 아래·양옆은 흐리게. */
 .profile .face {
-  width: 128px; height: auto; margin: 0 auto 14px; mix-blend-mode: multiply;
-  -webkit-mask-image: linear-gradient(to bottom, #000 86%, transparent), linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
+  width: 64px; height: auto; margin: 0 auto 10px; mix-blend-mode: multiply;
+  -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent), linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
   -webkit-mask-composite: source-in;
-  mask-image: linear-gradient(to bottom, #000 86%, transparent), linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
+  mask-image: linear-gradient(to bottom, #000 72%, transparent), linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
   mask-composite: intersect;
 }
 .profile .role { font-size: 12px; color: var(--accent); margin: 0; letter-spacing: 0.1em; }
