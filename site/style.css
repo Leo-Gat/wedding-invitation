@@ -63,8 +63,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .cover { padding: 0 0 48px; text-align: center; }
 .cover-art { position: relative; width: 50%; margin: 0 auto; padding-top: 32px; }
 .cover-art img { width: 100%; height: auto; }
-/* 두 사람 옆 반짝이 별빛: 가는 선으로 그린 네 꼭지 별 */
-.sparkle { position: absolute; fill: none; stroke: var(--text); stroke-width: 1.1; stroke-linejoin: round; }
+/* 두 사람 옆 반짝이 별빛: 손으로 쓱쓱 그은 듯한 여덟 갈래 별 */
+.sparkle { position: absolute; fill: none; stroke: var(--text); stroke-width: 1.5; stroke-linecap: round; }
 .sparkle.s1 { width: 24px; left: -12%; top: 34%; }
 .sparkle.s2 { width: 28px; right: -10%; top: 14%; }
 .sparkle.s3 { width: 15px; right: -19%; top: 23%; }
