@@ -1,7 +1,7 @@
 /* 색과 글꼴은 여기서만 바꾼다. */
 :root {
   /* 글씨 크기 단계(12/18): 명조 22·19·16, 고딕 16·14·12. 꾸밈 글씨(Welcome·이름·D-Day)만 따로 */
-  --bg: #f4f1e9;          /* 바탕: Soft White(12/18) */
+  --bg: #f8f6f0;          /* 바탕: Soft White보다 살짝 더 흰 색(12/18) */
   --bg-soft: #e7dfd0;     /* 강조 섹션 바탕: Natural Linen(12/18) */
   --card: #ffffff;
   --line: #d6ccba;        /* 구분선: Natural Linen 바탕 위에서도 보이게 한 단계 진하게 */
@@ -35,7 +35,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .page {
   max-width: var(--page-width);
   margin: 0 auto;
-  background: var(--bg);
+  background: var(--bg) url(img/paper-light.svg); /* 기본 바탕에도 종이 재질(더 옅은 판) */
   min-height: 100vh;
   overflow-x: hidden;
   padding-bottom: 80px;
@@ -75,8 +75,6 @@ body:not([data-wave='1']) [data-wave-only='1'], body[data-wave='1'] [data-wave-o
 .sparkle.s1 { width: 24px; left: -12%; top: 34%; }
 .sparkle.s2 { width: 28px; right: -10%; top: 14%; }
 .sparkle.s3 { width: 15px; right: -19%; top: 23%; }
-.sparkle.s4 { width: 12px; left: -16%; top: 70%; }  /* 하의 쪽 작은 별 */
-.sparkle.s5 { width: 16px; right: -15%; top: 78%; }
 /* 그림 바탕은 순백으로 정리해 두어서, 곱하기로 겹치면 페이지 색과 경계 없이 이어진다. */
 .cover img[src*="illustration"] { mix-blend-mode: multiply; }
 /* 그림 아래 손글씨 */
@@ -278,7 +276,5 @@ body:not([data-wave='1']) [data-wave-only='1'], body[data-wave='1'] [data-wave-o
   .sparkle.s1 { animation: twinkle 3.2s ease-in-out infinite; }
   .sparkle.s2 { animation: twinkle 2.6s ease-in-out .8s infinite; }
   .sparkle.s3 { animation: twinkle 3.8s ease-in-out 1.6s infinite; }
-  .sparkle.s4 { animation: twinkle 3.4s ease-in-out .4s infinite; }
-  .sparkle.s5 { animation: twinkle 2.9s ease-in-out 1.2s infinite; }
 }
 @keyframes twinkle { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(.72) rotate(12deg); opacity: .55; } }
