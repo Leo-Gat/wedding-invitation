@@ -137,7 +137,7 @@ body:not([data-wave='1']) [data-wave-only='1'], body[data-wave='1'] [data-wave-o
   display: block; padding: 10px 0; border-radius: 10px; background: var(--card);
   border: 1px solid var(--line); color: var(--text); text-decoration: none; font-size: 14px;
 }
-.entry-box { text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 18px 16px; font-size: 16px; line-height: 1.75; }
+.entry-box { text-align: left; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 18px 4px 16px; font-size: 16px; line-height: 1.75; } /* 상자 대신 위아래 줄 */
 .entry-box p { margin: 0; }
 .entry-box p + p { margin-top: 6px; }
 .entry-box .entry-title { font-weight: 700; color: var(--accent-dark); margin-bottom: 10px; }
@@ -276,10 +276,5 @@ body:not([data-wave='1']) [data-wave-only='1'], body[data-wave='1'] [data-wave-o
   .sparkle.s1 { animation: twinkle 3.2s ease-in-out infinite; }
   .sparkle.s2 { animation: twinkle 2.6s ease-in-out .8s infinite; }
   .sparkle.s3 { animation: twinkle 3.8s ease-in-out 1.6s infinite; }
-
-  /* 스크롤: 각 섹션 내용이 화면에 들어올 때 한 번만 살며시 떠오른다(js/motion.js가 .in을 붙인다).
-     스크립트보다 먼저 숨겨 두어야 한 번 보였다 사라지지 않는다. */
-  .motion .page > .section > * { opacity: 0; transform: translateY(18px); transition: opacity .9s ease-out, transform .9s ease-out; }
-  .motion .page > .section > .in { opacity: 1; transform: none; }
 }
 @keyframes twinkle { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(.72) rotate(12deg); opacity: .55; } }
