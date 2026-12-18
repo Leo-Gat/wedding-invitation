@@ -117,7 +117,7 @@ body:not([data-wave='1']) [data-wave-only='1'], body[data-wave='1'] [data-wave-o
   display: inline-flex; width: 32px; height: 32px; align-items: center; justify-content: center;
   border-radius: 50%; background: var(--accent-dark); color: #fff;
 }
-.dday { margin: 40px 0 0; font-family: 'Pinyon Script', cursive; font-size: 64px; line-height: 1.2; color: #c4ae90; } /* 고급스러운 필기체, 더 연한 갈색 */
+.dday { margin: 40px 0 0; font-family: 'Pinyon Script', cursive; font-size: 64px; line-height: 1.2; color: #9c8261; } /* 고급스러운 필기체. 종이 바탕에서도 또렷하게 조금 진한 갈색(12/18) */
 /* 글꼴 굵기가 하나뿐이라, 바탕색 테두리로 획 가장자리를 깎아 더 가늘게 보이게 한다 */
 .section .dday { -webkit-text-stroke: 0.6px var(--bg); }
 .section.soft .dday { -webkit-text-stroke-color: var(--bg-soft); }
