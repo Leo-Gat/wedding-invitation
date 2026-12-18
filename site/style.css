@@ -43,7 +43,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 /* 섹션 */
 .section { padding: 64px 28px; text-align: center; }
-.section.soft { background: var(--bg-soft) url(img/linen.svg); } /* Natural Linen 바탕에 린넨 종이 결 */
+.section.soft { background: var(--bg-soft) url(img/paper.svg); } /* Natural Linen 바탕에 은은한 종이 재질 */
 .tag {
   font-size: 12px;
   letter-spacing: 0.3em;
@@ -200,6 +200,8 @@ body:not([data-wave='1']) [data-wave-only='1'], body[data-wave='1'] [data-wave-o
 
 /* 하단 */
 .footer { text-align: center; padding: 40px 0 20px; font-size: 14px; color: var(--accent); letter-spacing: 0.2em; }
+.footer .cheers { display: block; width: 92px; height: auto; margin: 14px auto 0; fill: none; stroke: #8b3a3a; stroke-width: 1.05; stroke-linecap: round; stroke-linejoin: round; } /* 건배하는 와인잔 손그림 */
+.footer .cheers .wine { fill: #8b3a3a; stroke: none; opacity: .85; }
 
 /* 안내 토스트 */
 .toast {

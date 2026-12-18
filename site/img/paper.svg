@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="360">
+  <!-- 종이 재질: 잔잔한 요철(빛을 비스듬히 비춘 잡음) + 고운 입자. 바탕색 위에 얹는 투명 무늬. -->
+  <filter id="bump" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.11" numOctaves="4" seed="11" stitchTiles="stitch" result="n"/>
+    <feDiffuseLighting in="n" surfaceScale="0.9" lighting-color="#fff" result="lit">
+      <feDistantLight azimuth="235" elevation="55"/>
+    </feDiffuseLighting>
+    <feColorMatrix in="lit" values="0 0 0 0 0.33  0 0 0 0 0.28  0 0 0 0 0.22  -2.2 0 0 0 1.95"/>
+  </filter>
+  <filter id="hi" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.11" numOctaves="4" seed="11" stitchTiles="stitch" result="n"/>
+    <feDiffuseLighting in="n" surfaceScale="0.9" lighting-color="#fff" result="lit">
+      <feDistantLight azimuth="235" elevation="55"/>
+    </feDiffuseLighting>
+    <feColorMatrix in="lit" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  2.4 0 0 0 -2.05"/>
+  </filter>
+  <filter id="grain" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="1" seed="3" stitchTiles="stitch"/>
+    <feColorMatrix values="0 0 0 0 0.3  0 0 0 0 0.25  0 0 0 0 0.2  1.5 0 0 0 -0.6"/>
+  </filter>
+  <filter id="mottle" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="3" seed="5" stitchTiles="stitch"/>
+    <feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  1.6 0 0 0 -0.72"/>
+  </filter>
+  <rect width="100%" height="100%" filter="url(#mottle)" opacity="0.5"/>
+  <rect width="100%" height="100%" filter="url(#bump)" opacity="0.32"/>
+  <rect width="100%" height="100%" filter="url(#hi)" opacity="0.35"/>
+  <rect width="100%" height="100%" filter="url(#grain)" opacity="0.18"/>
+</svg>
