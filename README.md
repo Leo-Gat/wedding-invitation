@@ -72,7 +72,7 @@ python3 -m http.server 8765 -d site
 
 ### 5. 올린 뒤 고칠 것
 
-- `site/index.html`의 `og:image`, `og:url`을 실제 주소로 바꾼다(카카오톡 미리보기). `og:image`에 쓸 사진(가로 800px 정도의 jpg)을 `site/img/og-drawing.jpg`로 넣는다(지금은 표지 그림만, 800×1000). 그림을 바꾸면 파일 이름도 바꿔야 카카오톡이 새 그림을 가져온다.
+- `site/index.html`의 `og:image`, `og:url`을 실제 주소로 바꾼다(카카오톡 미리보기). `og:image`에 쓸 사진(가로 800px 정도의 jpg)을 `site/img/og-drawing-star.jpg`로 넣는다(지금은 표지 그림과 반짝이 별, 800×1000). 그림을 바꾸면 파일 이름도 바꿔야 카카오톡이 새 그림을 가져온다.
 - 카카오톡은 미리보기를 기억해 둔다. 바꾼 뒤에도 옛 모습이 보이면 [카카오 공유 디버거](https://developers.kakao.com/tool/debugger/sharing)에서 주소를 넣고 "캐시 초기화"를 누른다.
 
 ## 채워야 할 내용

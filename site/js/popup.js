@@ -2,7 +2,7 @@
 import { ATTEND_LABEL, popupChoices, fieldsFor, toPayload, reasonMessage, missingField } from './rules.js';
 
 const SUB_LABEL = {
-  performance: '오후 2시 · B동 B1층 공연장 (90분) → 식사',
+  performance: '오후 2시 B동 1층 로비를 통해 입장',
   exhibition: '오후 4시 ~ 6시 · B동 3층 대회의실',
 };
 

@@ -58,6 +58,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .body { color: var(--text-soft); white-space: pre-line; margin: 0; }
 .small { font-size: 13px; color: var(--text-soft); }
 .greeting { padding-top: 8px; }
+.greeting .body { font-family: var(--font-title); color: var(--text); line-height: 2; word-break: keep-all; font-size: 14.5px; letter-spacing: -0.02em; } /* '저희 결혼식은~'과 같은 글씨 */
 .gallery { padding-top: 0; }                 /* 소개에 바로 이어지는 사진 */              /* 표지에 바로 이어지는 인사말 */
 .tag-mixed { letter-spacing: 0.18em; }       /* 'Wedding DATE'처럼 대소문자를 섞은 꼬리표 */
 .tag-only { margin-bottom: 22px; }            /* 제목 없이 꼬리표만 있을 때 */
