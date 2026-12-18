@@ -1,10 +1,10 @@
 /* 색과 글꼴은 여기서만 바꾼다. */
 :root {
   /* 글씨 크기 단계(12/18): 명조 22·19·16, 고딕 16·14·12. 꾸밈 글씨(Welcome·이름·D-Day)만 따로 */
-  --bg: #f8f4ec;          /* 아이보리 바탕 */
-  --bg-soft: #f1eadd;     /* 강조 섹션 바탕 */
+  --bg: #f4f1e9;          /* 바탕: Soft White(12/18) */
+  --bg-soft: #e7dfd0;     /* 강조 섹션 바탕: Natural Linen(12/18) */
   --card: #ffffff;
-  --line: #e7dfd0;
+  --line: #d6ccba;        /* 구분선: Natural Linen 바탕 위에서도 보이게 한 단계 진하게 */
   --text: #3d342c;        /* 진한 갈색 글자 */
   --text-soft: #7a6d60;   /* 본문 글자 */
   --accent: #b39a78;      /* 영문 꼬리표·포인트 */
@@ -22,7 +22,7 @@
 html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
-  background: #ece6db;
+  background: #ddd4c4;
   color: var(--text);
   font-family: var(--font-body);
   font-size: 16px;
