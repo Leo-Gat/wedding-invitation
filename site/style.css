@@ -277,9 +277,9 @@ body:not([data-wave='1']) [data-wave-only='1'], body[data-wave='1'] [data-wave-o
   .sparkle.s2 { animation: twinkle 2.6s ease-in-out .8s infinite; }
   .sparkle.s3 { animation: twinkle 3.8s ease-in-out 1.6s infinite; }
 
-  /* 인사말: 화면에 들어올 때 한 번만 살며시 떠오른다(js/motion.js가 .in을 붙인다).
+  /* 스크롤: 각 섹션 내용이 화면에 들어올 때 한 번만 살며시 떠오른다(js/motion.js가 .in을 붙인다).
      스크립트보다 먼저 숨겨 두어야 한 번 보였다 사라지지 않는다. */
-  .motion .greeting .body { opacity: 0; transform: translateY(18px); transition: opacity 1.1s ease-out, transform 1.1s ease-out; }
-  .motion .greeting .body.in { opacity: 1; transform: none; }
+  .motion .page > .section > * { opacity: 0; transform: translateY(18px); transition: opacity .9s ease-out, transform .9s ease-out; }
+  .motion .page > .section > .in { opacity: 1; transform: none; }
 }
 @keyframes twinkle { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(.72) rotate(12deg); opacity: .55; } }
