@@ -5,6 +5,7 @@ import { fakeOptionsFromSearch } from './fake-api.js';
 import { renderPage, applyStatus } from './page.js';
 import { initPopup } from './popup.js';
 import { initMusic } from './music.js';
+import { initReveal } from './motion.js';
 
 const params = new URLSearchParams(location.search);
 const key = params.get('k') || '';
@@ -16,6 +17,7 @@ renderPage(CONFIG);
 applyStatus(provisional);
 const popup = initPopup(api, provisional, key);
 initMusic();
+initReveal();
 
 export const ready = api.status(key).then((status) => {
   if (status.ok) {
