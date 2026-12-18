@@ -116,7 +116,7 @@ export function initPopup(api, initialStatus, key) {
     if (fields.includes('count')) {
       const box = el('div', { class: 'rsvp-count' });
       box.append(textInput('count', { type: 'text', inputmode: 'numeric', maxlength: '2', 'aria-label': '본인 포함 총 인원' }), el('span', {}, '명'));
-      fieldsBox.append(row('본인 포함 총', box, '무릎에 앉는 아기는 빼고 세어 주세요'));
+      fieldsBox.append(row('본인 포함 총', box, '아기는 따로 자리가 필요할 때만 함께 세어 주세요'));
     }
   }
 
