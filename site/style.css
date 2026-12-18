@@ -43,7 +43,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 /* 섹션 */
 .section { padding: 64px 28px; text-align: center; }
-.section.soft { background: var(--bg-soft); }
+.section.soft { background: var(--bg-soft) url(img/linen.svg); } /* Natural Linen 바탕에 린넨 종이 결 */
 .tag {
   font-size: 12px;
   letter-spacing: 0.3em;
