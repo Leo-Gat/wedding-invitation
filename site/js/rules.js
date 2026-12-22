@@ -11,7 +11,7 @@ export function choicesFor({ wave, performanceOpen }) {
 }
 
 export function fieldsFor(attend) {
-  if (attend === 'absent') return ['side', 'name'];
+  if (attend === 'absent') return ['side', 'name', 'phone'];
   if (attend === 'exhibition') return ['side', 'entryTime', 'name', 'phone', 'meal', 'count'];
   return ['side', 'name', 'phone', 'meal', 'count'];
 }
@@ -65,7 +65,7 @@ const FIELD_MESSAGE = {
   meal: '식사 여부를 골라 주세요.',
   mealCount: '식사 인원은 참석 인원보다 많을 수 없어요.',
   entryTime: '입장 시각을 골라 주세요.',
-  phone: '전화번호를 숫자와 - 로 적어 주세요.',
+  phone: '전화번호를 숫자로 적어 주세요.',
   message: '남길 말을 적어 주세요.',
 };
 

@@ -12,7 +12,7 @@ test('choicesFor: 1차·열림만 세 갈래', () => {
 test('fieldsFor: 레퍼런스처럼 측 → 입장 시각 → 성함 → 전화 → 식사 → 인원 순, 식사 인원은 따로 묻지 않음', () => {
   assert.deepEqual(fieldsFor('performance'), ['side', 'name', 'phone', 'meal', 'count']);
   assert.deepEqual(fieldsFor('exhibition'), ['side', 'entryTime', 'name', 'phone', 'meal', 'count']);
-  assert.deepEqual(fieldsFor('absent'), ['side', 'name']);
+  assert.deepEqual(fieldsFor('absent'), ['side', 'name', 'phone']);
 });
 
 test('ATTEND_LABEL: 불참은 짧게 "불참석"', () => {
@@ -20,8 +20,8 @@ test('ATTEND_LABEL: 불참은 짧게 "불참석"', () => {
 });
 
 test('toPayload: 불참이면 인원·식사·입장 시각을 버림', () => {
-  const p = toPayload({ attend: 'absent', side: 'groom', name: '김', count: '3', meal: true, mealCount: '3', entryTime: '16:00', phone: '010' }, 'resp-12345678', 'KEY');
-  assert.deepEqual(p, { action: 'rsvp', key: 'KEY', respondentId: 'resp-12345678', attend: 'absent', side: 'groom', name: '김' });
+  const p = toPayload({ attend: 'absent', side: 'groom', name: '김', count: '3', meal: true, mealCount: '3', entryTime: '16:00', phone: '01012345678' }, 'resp-12345678', 'KEY');
+  assert.deepEqual(p, { action: 'rsvp', key: 'KEY', respondentId: 'resp-12345678', attend: 'absent', side: 'groom', name: '김', phone: '01012345678' });
 });
 
 test('toPayload: 식사하면 식사 인원은 본인 포함 인원 전체', () => {
@@ -66,6 +66,7 @@ test('reasonMessage: 1차 정원·기간 안내와 칸별 문구', () => {
   assert.equal(reasonMessage('network', 1), '연결이 잠시 불안해요. 다시 보내 주세요.');
   assert.match(reasonMessage('invalid', 1, 'mealCount'), /식사 인원/);
   assert.match(reasonMessage('invalid', 1, 'name'), /성함/);
+  assert.equal(reasonMessage('invalid', 1, 'phone'), '전화번호를 숫자로 적어 주세요.');
 });
 
 test('reasonMessage: 이미 공연 자리가 있는 손님에게는 자리가 그대로라고 알림', () => {
