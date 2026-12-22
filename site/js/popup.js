@@ -108,7 +108,7 @@ export function initPopup(api, initialStatus, key) {
     }
     fieldsBox.append(row('성함', textInput('name', { type: 'text', maxlength: '30', autocomplete: 'name' })));
     if (fields.includes('phone')) {
-      fieldsBox.append(row('전화번호', textInput('phone', { type: 'tel', inputmode: 'tel', maxlength: '15', autocomplete: 'tel', placeholder: '선택' })));
+      fieldsBox.append(row('전화번호', textInput('phone', { type: 'tel', inputmode: 'tel', maxlength: '15', autocomplete: 'tel' })));
     }
     if (fields.includes('meal')) {
       fieldsBox.append(row('식사', toggleGroup('식사', [[true, '예정'], [false, '미예정']], form.meal, (v) => { form.meal = v; render(); })));

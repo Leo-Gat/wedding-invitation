@@ -65,7 +65,7 @@ const FIELD_MESSAGE = {
   meal: '식사 여부를 골라 주세요.',
   mealCount: '식사 인원은 참석 인원보다 많을 수 없어요.',
   entryTime: '입장 시각을 골라 주세요.',
-  phone: '전화번호는 숫자와 - 로 적어 주세요.',
+  phone: '전화번호를 숫자와 - 로 적어 주세요.',
   message: '남길 말을 적어 주세요.',
 };
 
@@ -98,7 +98,7 @@ export function missingField(form) {
   if (!form.side) return 'side';
   if (fields.includes('entryTime') && !form.entryTime) return 'entryTime';
   if (!String(form.name || '').trim()) return 'name';
-  if (fields.includes('phone') && form.phone && !/^[0-9-]{9,15}$/.test(form.phone)) return 'phone';
+  if (fields.includes('phone') && !/^[0-9-]{9,15}$/.test(form.phone ?? '')) return 'phone';
   if (fields.includes('meal') && typeof form.meal !== 'boolean') return 'meal';
   if (fields.includes('count') && !/^(10|[1-9])$/.test(String(form.count ?? '').trim())) return 'count';
   return null;
