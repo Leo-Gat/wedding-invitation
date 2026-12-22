@@ -259,21 +259,22 @@ body:not([data-wave='1']) [data-wave-only='1'], body[data-wave='1'] [data-wave-o
   box-shadow: 0 4px 14px rgba(40, 32, 25, 0.25);
 }
 
-/* 배경 음악 버튼(오른쪽 위). CD 모양이고, 켜져 있으면 돌아간다(아래 '움직임') */
+/* 배경 음악 버튼(오른쪽 위). 검은 레코드판 모양이고, 켜져 있으면 돌아간다(아래 '움직임') */
 .music-btn {
   position: fixed; top: calc(14px + env(safe-area-inset-top)); right: max(14px, calc(50% - var(--page-width) / 2 + 14px)); z-index: 30;
-  width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%;
-  background: var(--bg); box-shadow: 0 1px 5px rgba(61, 52, 44, 0.28);
+  width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%;
+  background: var(--bg); box-shadow: 0 1px 5px rgba(61, 52, 44, 0.35);
 }
-.music-btn .cd { display: block; width: 100%; height: 100%; }
-.cd-disc { fill: var(--accent); }
-.cd-shine { fill: #fff; opacity: 0.55; }
-.cd-groove { fill: none; stroke: #fff; stroke-width: 0.6; opacity: 0.45; }
-.cd-label { fill: var(--bg); }
-.cd-hole { fill: var(--accent-dark); }
-/* 꺼져 있을 때: 흐린 CD에 빗금 */
-.music-btn:not(.playing) .cd { opacity: 0.5; }
-.music-btn:not(.playing)::after { content: ''; position: absolute; left: 5px; top: 19px; width: 30px; height: 1.6px; border-radius: 1px; background: var(--accent-dark); transform: rotate(-45deg); }
+.music-btn .record { display: block; width: 100%; height: 100%; }
+.record-disc { fill: #1b1918; }
+.record-shine { fill: #fff; opacity: 0.26; }
+.record-groove { fill: none; stroke: #fff; stroke-width: 0.5; opacity: 0.24; }
+.record-label { fill: #b5473a; }  /* 표지 그림의 나비넥타이처럼 붉은 라벨 */
+.record-print { fill: none; stroke: #f8f6f0; stroke-width: 1.1; stroke-linecap: round; opacity: 0.85; }
+.record-hole { fill: #f8f6f0; }
+/* 꺼져 있을 때: 살짝 옅은 레코드판에 빗금 */
+.music-btn:not(.playing) .record { opacity: 0.8; }
+.music-btn:not(.playing)::after { content: ''; position: absolute; left: 5px; top: 21px; width: 34px; height: 2px; border-radius: 1px; background: #f8f6f0; box-shadow: 0 0 0 1px #1b1918; transform: rotate(-45deg); }
 
 /* ── 움직임 ──
    휴대폰에서 '동작 줄이기'를 켠 분께는 아무것도 움직이지 않는다. */
@@ -286,11 +287,11 @@ body:not([data-wave='1']) [data-wave-only='1'], body[data-wave='1'] [data-wave-o
   /* 이름: 준비되기 전에 글씨가 번쩍 보이지 않게 비워 둔다. 스크립트가 못 돌면 5초 뒤 그냥 보인다 */
   .cover .names:not(.ready) { visibility: hidden; animation: names-show 0s 5s forwards; }
   .names.writing .pen { animation: write 0.3s ease-in-out both; }
-  /* 음악 CD: 멈추면 그 자리에 서고, 다시 켜면 이어서 돈다 */
-  .music-btn .cd { animation: cd-spin 4s linear infinite paused; }
-  .music-btn.playing .cd { animation-play-state: running; }
+  /* 레코드판: 멈추면 그 자리에 서고, 다시 켜면 이어서 돈다 */
+  .music-btn .record { animation: record-spin 4s linear infinite paused; }
+  .music-btn.playing .record { animation-play-state: running; }
 }
 @keyframes twinkle { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(.72) rotate(12deg); opacity: .55; } }
 @keyframes names-show { to { visibility: visible; } }
 @keyframes write { to { stroke-dashoffset: 0; } }
-@keyframes cd-spin { to { transform: rotate(360deg); } }
+@keyframes record-spin { to { transform: rotate(360deg); } }
