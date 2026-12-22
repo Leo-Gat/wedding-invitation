@@ -134,7 +134,10 @@ export function initPopup(api, initialStatus, key) {
     // 그사이 공연 자리가 찼을 수 있어 상태를 다시 받아 온다.
     if (refresh) api.status(key).then(update);
   }
+  let markClosed;
+  const closed = new Promise((resolve) => { markClosed = resolve; }); // 팝업이 화면에서 처음 비켜난 때
   function hide() {
+    markClosed();
     overlay.hidden = true;
     document.body.style.overflow = '';
   }
@@ -182,5 +185,6 @@ export function initPopup(api, initialStatus, key) {
   });
 
   if (!saved) open(false);
-  return { update };
+  else markClosed();
+  return { update, closed };
 }
