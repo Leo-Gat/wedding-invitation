@@ -36,6 +36,8 @@ jobs:
       - uses: actions/configure-pages@v5
       # 폰에 남은 옛 파일 대신 새 파일을 받도록 디자인·스크립트 주소에 커밋 번호를 붙인다.
       - run: sed -i "s/?v=dev/?v=${GITHUB_SHA::7}/g" site/index.html
+      # 스크립트끼리 불러오는 주소에도 붙인다. 빠지면 새 main.js가 폰·PC에 남은 옛 popup.js와 섞여 멈춘다.
+      - run: sed -i -E "s#(from '\.[^']*\.js)'#\1?v=${GITHUB_SHA::7}'#" site/js/*.js
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
