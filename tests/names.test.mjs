@@ -18,6 +18,6 @@ test('이름은 현민 → & → 의신 순서로, 획이 겹치지 않게 써�
   const order = plan.map((p) => p.word * 100 + p.char * 10 + p.stroke);
   assert.deepEqual(order, [...order].sort((a, b) => a - b));
   for (let i = 1; i < plan.length; i++) assert.ok(plan[i].delay >= plan[i - 1].delay + plan[i - 1].duration - 0.001);
-  assert.equal(total, 3000);
-  assert.ok(Math.abs(plan.at(-1).delay + plan.at(-1).duration - 3000) < 0.001);
+  assert.equal(total, 3500);
+  assert.ok(Math.abs(plan.at(-1).delay + plan.at(-1).duration - 3500) < 0.001);
 });

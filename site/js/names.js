@@ -4,7 +4,7 @@ import { GLYPHS } from './name-glyphs.js';
 
 const LETTER_SPACING = 40; // style.css .cover .names의 letter-spacing 0.04em과 같은 값
 const PEN_WIDTH = 84;      // 글꼴 획(약 50)보다 넉넉해야 가장자리까지 드러난다
-const TOTAL_MS = 3000;     // 이름 전체를 쓰는 시간(12/22 의신). 아래 값들은 이 안에서의 비율이다
+const TOTAL_MS = 3500;     // 이름 전체를 쓰는 시간(12/22 의신). 아래 값들은 이 안에서의 비율이다
 const LIFT_MS = 35;        // 획과 획 사이, 펜을 떼는 시간
 const WORD_GAP_MS = 120;   // 현민 / & / 의신 사이
 
