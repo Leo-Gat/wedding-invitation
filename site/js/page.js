@@ -1,15 +1,16 @@
 // 본문 그리기. 하객이 쓴 글이 아니어도 값은 모두 textContent로 넣는다.
 import { renderKakaoMap } from './kakao-map.js';
+import { t, getLang } from './i18n.js';
 import { daysUntil, ddayLabel, monthGrid } from './rules.js';
 
 const pick = (obj, path) => path.split('.').reduce((o, k) => (o == null ? o : o[k]), obj);
 
 export function showToast(text) {
-  const t = document.getElementById('toast');
-  t.textContent = text;
-  t.hidden = false;
+  const toast = document.getElementById('toast');
+  toast.textContent = text;
+  toast.hidden = false;
   clearTimeout(showToast.timer);
-  showToast.timer = setTimeout(() => { t.hidden = true; }, 1800);
+  showToast.timer = setTimeout(() => { toast.hidden = true; }, 1800);
 }
 
 function el(tag, attrs = {}, text) {
@@ -23,7 +24,7 @@ function renderCalendar(config) {
   const [y, m, d] = config.eventDate.split('-').map(Number);
   const table = el('table');
   const head = el('tr');
-  ['일', '월', '화', '수', '목', '금', '토'].forEach((w, i) => head.append(el('th', i === 0 ? { class: 'sun' } : {}, w)));
+  t(['일', '월', '화', '수', '목', '금', '토'], ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']).forEach((w, i) => head.append(el('th', i === 0 ? { class: 'sun' } : {}, w)));
   table.append(head);
   for (const week of monthGrid(y, m)) {
     const tr = el('tr');
@@ -40,7 +41,7 @@ function renderCalendar(config) {
 
   // 달력 아래 손글씨로 D-128처럼. 예식이 지나면 숨긴다.
   const dday = document.getElementById('dday');
-  dday.textContent = ddayLabel(daysUntil(config.eventDate, Date.now()));
+  dday.textContent = ddayLabel(daysUntil(config.eventDate, Date.now()), getLang());
   dday.hidden = !dday.textContent;
 }
 
@@ -51,15 +52,21 @@ function renderMap(config) {
   document.getElementById('map-tmap').href = `tmap://search?name=${q}`;
 }
 
-function renderAddressCopy(config) {
+const holdToCopy = () => t('길게 눌러 복사해 주세요', 'Press and hold to copy');
+
+function renderAddressCopy() {
   document.getElementById('copy-address').addEventListener('click', async () => {
-    showToast((await copyText(config.venue.address)) ? '주소를 복사했어요' : '길게 눌러 복사해 주세요');
+    const address = document.getElementById('venue-address').textContent; // 지금 보이는 말의 주소
+    showToast((await copyText(address)) ? t('주소를 복사했어요', 'Address copied') : holdToCopy());
   });
 }
 
 function renderParents(side, id) {
   // 어머니 성함을 먼저 적는다(12/14 의신 결정).
-  document.getElementById(id).textContent = `${side.mother} · ${side.father}의 ${side.relation}`;
+  document.getElementById(id).textContent = t(
+    `${side.mother} · ${side.father}의 ${side.relation}`,
+    `${side.relation} of ${side.mother} & ${side.father}`,
+  );
 }
 
 // 카카오톡 안 브라우저처럼 clipboard API가 막힌 곳에서는 예전 방식으로 한 번 더 시도한다.
@@ -81,17 +88,24 @@ async function copyText(text) {
 
 function renderAccounts(side, id) {
   const box = document.getElementById(id);
+  box.querySelectorAll('.account').forEach((row) => row.remove());
   for (const a of side.accounts) {
     const row = el('div', { class: 'account' });
     const info = el('div');
     info.append(el('div', { class: 'who' }, a.label), el('div', {}, `${a.bank} ${a.number}`));
-    const btn = el('button', { class: 'copy-btn', type: 'button' }, '복사');
+    const btn = el('button', { class: 'copy-btn', type: 'button' }, t('복사', 'Copy'));
     btn.addEventListener('click', async () => {
-      showToast((await copyText(`${a.bank} ${a.number}`)) ? '복사했어요' : '길게 눌러 복사해 주세요');
+      showToast((await copyText(`${a.bank} ${a.number}`)) ? t('복사했어요', 'Copied') : holdToCopy());
     });
     row.append(info, btn);
     box.append(row);
   }
+}
+
+// 바꾼 말에 맞춰 사진 버튼의 화면 낭독 문구를 다시 적는다.
+function labelPhotos() {
+  const buttons = document.querySelectorAll('#gallery .slides button');
+  buttons.forEach((b, i) => b.setAttribute('aria-label', t(`사진 ${i + 1} / ${buttons.length} 크게 보기`, `Enlarge photo ${i + 1} of ${buttons.length}`)));
 }
 
 function renderGallery(config) {
@@ -164,7 +178,7 @@ function renderGallery(config) {
   };
 
   photos.forEach((p, i) => {
-    const b = el('button', { type: 'button', 'aria-label': `사진 ${i + 1} / ${photos.length} 크게 보기` });
+    const b = el('button', { type: 'button' });
     b.append(el('img', { src: p.medium, alt: '', loading: i === 0 ? 'eager' : 'lazy', decoding: 'async' }));
     b.addEventListener('click', () => { show(i); lb.hidden = false; document.body.style.overflow = 'hidden'; });
     slides.append(b);
@@ -209,20 +223,26 @@ export function applyStatus(status) {
 
 // 서버를 기다리지 않고 바로 그린다(Apps Script 첫 응답은 몇 초 걸릴 수 있다).
 export function renderPage(config) {
-  document.querySelectorAll('[data-bind]').forEach((e) => { e.textContent = pick(config, e.dataset.bind) ?? ''; });
   document.querySelectorAll('img[data-src]').forEach((e) => {
     const src = pick(config, e.dataset.src);
     if (src) e.src = src;
     else e.hidden = true; // 아직 없는 그림(약도 등)은 칸을 숨긴다
   });
 
-  renderCalendar(config);
   renderMap(config);
-  renderAddressCopy(config);
+  renderAddressCopy();
   renderKakaoMap(config, document.getElementById('kakao-map'));
+  renderGallery(config);
+  renderText(config);
+}
+
+// 말에 따라 달라지는 글자만. 한국어·영어를 바꿀 때마다 다시 부른다.
+export function renderText(config) {
+  document.querySelectorAll('[data-bind]').forEach((e) => { e.textContent = pick(config, e.dataset.bind) ?? ''; });
+  renderCalendar(config);
   renderParents(config.groom, 'groom-parents');
   renderParents(config.bride, 'bride-parents');
   renderAccounts(config.groom, 'accounts-groom');
   renderAccounts(config.bride, 'accounts-bride');
-  renderGallery(config);
+  labelPhotos();
 }

@@ -36,7 +36,8 @@ export async function renderKakaoMap(config, box) {
     new kakao.maps.Marker({ map, position: where });
     const label = document.createElement('div');
     label.className = 'map-label';
-    label.textContent = config.venue.name;
+    label.dataset.bind = 'venue.name'; // 영어로 바꾸면 이름표도 함께 바뀐다(page.js renderText)
+    label.textContent = document.querySelector('.venue-name').textContent; // 지도를 받는 사이 말이 바뀌었을 수 있다
     new kakao.maps.CustomOverlay({ map, position: where, content: label, yAnchor: 2.6 });
     // 컴퓨터에서 마우스 휠로 페이지를 내리다 지도가 확대되지 않게 한다(확대는 +/- 버튼과 손가락으로).
     map.setZoomable(false);

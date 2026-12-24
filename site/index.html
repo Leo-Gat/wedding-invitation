@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>이현민 · 김의신 결혼합니다</title>
+  <title data-t="title">이현민 · 김의신 결혼합니다</title>
   <meta name="description" content="2027. 4. 24 토요일">
   <!-- 카카오톡 미리보기. 바꾼 뒤 옛 모습이 보이면 카카오 공유 디버거에서 캐시를 지운다. -->
   <meta property="og:type" content="website">
@@ -29,12 +29,13 @@
   <section class="cover">
     <p class="hand"><span class="hand-word">Welcome</span><span class="hand-date">04.24.2027</span></p>
     <div class="cover-art">
-      <img data-src="photos.cover" alt="이현민과 김의신">
+      <img data-src="photos.cover" alt="이현민과 김의신" data-t-alt="cover.alt">
       <svg class="sparkle s1" viewBox="-12 -12 24 24" aria-hidden="true"><path d="M-9.5-1.2Q-1 0.4 9 1.6M-1.4-10Q0.6-1 1.6 9.4M-6.6-7.2Q-0.4 0.2 6.4 6.8M-6.2 7Q0.2-0.4 7.4-6.4"/></svg>
       <svg class="sparkle s2" viewBox="-12 -12 24 24" aria-hidden="true"><path d="M-10 0.8Q0.4-0.6 9.6-1.4M0.8-10.4Q-0.6 0.6-1.2 9.6M-7.4-6Q0.4 0.6 6.6 7.6M-6.8 6.4Q-0.2-0.2 6-7.6"/></svg>
       <svg class="sparkle s3" viewBox="-12 -12 24 24" aria-hidden="true"><path d="M-9.2-0.4Q0.2 1 9.4 0.2M-0.2-9.6Q1 0.2 0.4 9.8M-6-6.8Q0.8 0 7 6.2M-7 5.8Q0.4 0.2 6.2-6.8"/></svg>
     </div>
     <p class="names"><span>현민</span><span class="amp">&amp;</span><span>의신</span></p>
+    <p class="names names-en" lang="en" data-bind="coverNames"></p>
   </section>
 
   <!-- 인사말 -->
@@ -52,29 +53,29 @@
 
   <!-- 1차 링크: 1부 결혼공연 -->
   <section class="section program" data-wave-only="1">
-    <p class="program-intro">저희 결혼식은 두 가지 프로그램으로 이어집니다.
+    <p class="program-intro" data-t="both.intro">저희 결혼식은 두 가지 프로그램으로 이어집니다.
 편하신 시간과 방식으로 함께해 주세요.</p>
     <div class="program-block">
-      <h3 class="program-title">1부 결혼공연</h3>
+      <h3 class="program-title" data-t="part1.title">1부 결혼공연</h3>
       <p class="program-en">THE WEDDING PERFORMANCE</p>
       <dl class="program-info">
-        <div><dt>시간</dt><dd>오후 2:00 – 3:30</dd></div>
-        <div><dt>장소</dt><dd>B동 B1층 공연장 (1층 로비 입장)</dd></div>
+        <div><dt data-t="time">시간</dt><dd data-t="part1.time">오후 2:00 – 3:30</dd></div>
+        <div><dt data-t="place">장소</dt><dd data-t="part1.place">B동 B1층 공연장 (1층 로비 입장)</dd></div>
       </dl>
-      <p class="program-note">공연은 약 90분간 진행되며, 마친 뒤 식사로 모시겠습니다.</p>
+      <p class="program-note" data-t="part1.note">공연은 약 90분간 진행되며, 마친 뒤 식사로 모시겠습니다.</p>
     </div>
   </section>
 
   <!-- 1차 링크: 2부 결혼전시(1부와 같은 바탕, 위에 짧은 줄) -->
   <section class="section program program-cont cont" data-wave-only="1">
     <div class="program-block">
-      <h3 class="program-title">2부 결혼전시</h3>
+      <h3 class="program-title" data-t="part2.title">2부 결혼전시</h3>
       <p class="program-en">THE WEDDING EXHIBITION</p>
       <dl class="program-info">
-        <div><dt>시간</dt><dd>오후 4:00 – 6:00</dd></div>
-        <div><dt>장소</dt><dd>B동 3층 대회의실</dd></div>
+        <div><dt data-t="time">시간</dt><dd data-t="exhibition.time">오후 4:00 – 6:00</dd></div>
+        <div><dt data-t="place">장소</dt><dd data-t="exhibition.place">B동 3층 대회의실</dd></div>
       </dl>
-      <p class="program-note">2부부터 오시는 분들은 아래 '참석 여부 등록'을
+      <p class="program-note" data-t="part2.note">2부부터 오시는 분들은 아래 '참석 여부 등록'을
 통해 입장 시간을 선택해 주세요.
 
 식사는 6시까지이니 여유롭게 즐기기 위해
@@ -84,17 +85,17 @@
 
   <!-- 2차 링크: 결혼전시 -->
   <section class="section program" data-wave-only="2">
-    <p class="program-intro">저희의 이야기를 담은 작은 전시와 함께
+    <p class="program-intro" data-t="exhibition.intro">저희의 이야기를 담은 작은 전시와 함께
 소중한 분들을 모시고자 합니다.
 편하신 시간에 오셔서 축하의 마음을 나눠 주세요.</p>
     <div class="program-block">
-      <h3 class="program-title">결혼전시</h3>
+      <h3 class="program-title" data-t="exhibition.title">결혼전시</h3>
       <p class="program-en">THE WEDDING EXHIBITION</p>
       <dl class="program-info">
-        <div><dt>시간</dt><dd>오후 4:00 – 6:00</dd></div>
-        <div><dt>장소</dt><dd>B동 3층 대회의실</dd></div>
+        <div><dt data-t="time">시간</dt><dd data-t="exhibition.time">오후 4:00 – 6:00</dd></div>
+        <div><dt data-t="place">장소</dt><dd data-t="exhibition.place">B동 3층 대회의실</dd></div>
       </dl>
-      <p class="program-note">정성껏 준비한 식사가 6시까지 이어지오니,
+      <p class="program-note" data-t="exhibition.note">정성껏 준비한 식사가 6시까지 이어지오니,
 여유롭게 즐기실 수 있도록
 늦어도 5시까지 와 주시면 감사하겠습니다.</p>
     </div>
@@ -103,17 +104,17 @@
   <!-- 신랑·신부 소개 -->
   <section class="section">
     <p class="tag">PROFILE</p>
-    <h2 class="title">신부 · 신랑</h2>
+    <h2 class="title" data-t="couple.title">신부 · 신랑</h2>
     <div class="profiles">
       <div class="profile">
-        <img class="face" src="img/face-bride.webp" alt="신부 이현민 그림">
-        <p class="role">신부</p>
+        <img class="face" src="img/face-bride.webp" alt="신부 이현민 그림" data-t-alt="bride.alt">
+        <p class="role" data-t="bride">신부</p>
         <p class="name" data-bind="bride.name"></p>
         <p class="parents" id="bride-parents"></p>
       </div>
       <div class="profile">
-        <img class="face" src="img/face-groom.webp" alt="신랑 김의신 그림">
-        <p class="role">신랑</p>
+        <img class="face" src="img/face-groom.webp" alt="신랑 김의신 그림" data-t-alt="groom.alt">
+        <p class="role" data-t="groom">신랑</p>
         <p class="name" data-bind="groom.name"></p>
         <p class="parents" id="groom-parents"></p>
       </div>
@@ -122,12 +123,12 @@
 
   <!-- 사진(소개와 같은 바탕으로 이어짐) -->
   <section class="section gallery cont">
-    <div class="slider" id="gallery" role="region" aria-roledescription="carousel" aria-label="사진">
+    <div class="slider" id="gallery" role="region" aria-roledescription="carousel" aria-label="사진" data-t-label="gallery.label">
       <div class="slides"></div>
       <div class="slider-bar">
-        <button type="button" class="slider-prev" aria-label="이전 사진">‹</button>
+        <button type="button" class="slider-prev" aria-label="이전 사진" data-t-label="photo.prev">‹</button>
         <span class="slider-count" aria-live="polite"></span>
-        <button type="button" class="slider-next" aria-label="다음 사진">›</button>
+        <button type="button" class="slider-next" aria-label="다음 사진" data-t-label="photo.next">›</button>
       </div>
     </div>
   </section>
@@ -136,52 +137,52 @@
   <section class="section location">
     <p class="tag">LOCATION</p>
     <p class="venue-name" data-bind="venue.name"></p>
-    <p class="venue-address"><span id="venue-address" data-bind="venue.address"></span><button type="button" class="icon-btn" id="copy-address" aria-label="주소 복사"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button></p>
-    <div class="map-full" id="kakao-map" role="region" aria-label="서울시 어울림플라자 지도" hidden></div>
+    <p class="venue-address"><span id="venue-address" data-bind="venue.address"></span><button type="button" class="icon-btn" id="copy-address" aria-label="주소 복사" data-t-label="address.copy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button></p>
+    <div class="map-full" id="kakao-map" role="region" aria-label="서울시 어울림플라자 지도" data-t-label="map.label" hidden></div>
     <div class="map-links">
-      <a id="map-kakao" target="_blank" rel="noopener">카카오맵</a>
-      <a id="map-naver" target="_blank" rel="noopener">네이버지도</a>
-      <a id="map-tmap">티맵</a>
+      <a id="map-kakao" data-t="map.kakao" target="_blank" rel="noopener">카카오맵</a>
+      <a id="map-naver" data-t="map.naver" target="_blank" rel="noopener">네이버지도</a>
+      <a id="map-tmap" data-t="map.tmap">티맵</a>
     </div>
 
     <div class="entry-box" data-wave-only="1">
-      <p class="entry-title">입장 안내 (오시는 문)</p>
-      <p>· 1부 결혼공연: B동 1층 로비로 입장해 주세요. (B1층 공연장 연결)</p>
-      <p>· 2부 결혼전시: B동 3층 대회의실로 바로 오시면 됩니다.</p>
-      <p class="entry-sub">(주차장/정문에서 오시는 경우, 안내 표지판을 따라 B동으로 이동해 주세요.)</p>
+      <p class="entry-title" data-t="entry.title">입장 안내 (오시는 문)</p>
+      <p data-t="entry.part1">· 1부 결혼공연: B동 1층 로비로 입장해 주세요. (B1층 공연장 연결)</p>
+      <p data-t="entry.part2">· 2부 결혼전시: B동 3층 대회의실로 바로 오시면 됩니다.</p>
+      <p class="entry-sub" data-t="entry.sub">(주차장/정문에서 오시는 경우, 안내 표지판을 따라 B동으로 이동해 주세요.)</p>
     </div>
     <div class="entry-box" data-wave-only="2">
-      <p class="entry-title">입장 안내 (오시는 문)</p>
-      <p>· 야외 엘리베이터를 이용해 B동 3층 대회의실로 오시면 됩니다. (건물 입구 안내 표지판 참고)</p>
+      <p class="entry-title" data-t="entry.title">입장 안내 (오시는 문)</p>
+      <p data-t="entry.exhibition">· 야외 엘리베이터를 이용해 B동 3층 대회의실로 오시면 됩니다. (건물 입구 안내 표지판 참고)</p>
     </div>
 
     <ul class="transit">
-      <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="13" rx="3"/><path d="M5 10h14M8 16l-2 4M16 16l2 4"/><circle cx="8.6" cy="13" r=".6"/><circle cx="15.4" cy="13" r=".6"/></svg><div><b>지하철</b><span>9호선 등촌역 1번 출구, 도보 5분</span></div></li>
-      <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="14" rx="2.5"/><path d="M4 11h16M7.5 17v3M16.5 17v3M8 6.5h8"/><circle cx="8" cy="14" r=".6"/><circle cx="16" cy="14" r=".6"/></svg><div><b>버스</b><span>건물 바로 앞 정류장, 도보 1분. 노선은 위 지도 앱에서 확인해 주세요.</span></div></li>
-      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 16v-3.5L6 7h12l2.5 5.5V16z"/><path d="M3.5 12.5h17"/><circle cx="7.5" cy="16.5" r="1.6"/><circle cx="16.5" cy="16.5" r="1.6"/></svg><div><b>자차</b><span>내비게이션에 '서울시 어울림플라자'를 검색, 건물 내 지하 3~4층 주차장</span></div></li>
-      <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="4" r="1.6"/><path d="M10 7.5v6h5.5l2 5.5"/><path d="M10 10.5h4.5"/><path d="M7.2 11.2a5.6 5.6 0 1 0 7.6 6.3"/></svg><div><b>휠체어</b><span>이동이 불편하신 분은 어울림플라자 누리집에서 역 및 정류장부터 동행 도움을 미리 예약하실 수 있어요.</span></div></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="13" rx="3"/><path d="M5 10h14M8 16l-2 4M16 16l2 4"/><circle cx="8.6" cy="13" r=".6"/><circle cx="15.4" cy="13" r=".6"/></svg><div><b data-t="subway.title">지하철</b><span data-t="subway">9호선 등촌역 1번 출구, 도보 5분</span></div></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="14" rx="2.5"/><path d="M4 11h16M7.5 17v3M16.5 17v3M8 6.5h8"/><circle cx="8" cy="14" r=".6"/><circle cx="16" cy="14" r=".6"/></svg><div><b data-t="bus.title">버스</b><span data-t="bus">건물 바로 앞 정류장, 도보 1분. 노선은 위 지도 앱에서 확인해 주세요.</span></div></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 16v-3.5L6 7h12l2.5 5.5V16z"/><path d="M3.5 12.5h17"/><circle cx="7.5" cy="16.5" r="1.6"/><circle cx="16.5" cy="16.5" r="1.6"/></svg><div><b data-t="car.title">자차</b><span data-t="car">내비게이션에 '서울시 어울림플라자'를 검색, 건물 내 지하 3~4층 주차장</span></div></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="4" r="1.6"/><path d="M10 7.5v6h5.5l2 5.5"/><path d="M10 10.5h4.5"/><path d="M7.2 11.2a5.6 5.6 0 1 0 7.6 6.3"/></svg><div><b data-t="wheelchair.title">휠체어</b><span data-t="wheelchair">이동이 불편하신 분은 어울림플라자 누리집에서 역 및 정류장부터 동행 도움을 미리 예약하실 수 있어요.</span></div></li>
     </ul>
   </section>
 
   <!-- 마음 전하실 곳 -->
   <section class="section">
     <p class="tag">ACCOUNT</p>
-    <h2 class="title">마음 전하실 곳</h2>
+    <h2 class="title" data-t="account.title">마음 전하실 곳</h2>
     <div class="accounts">
-      <details id="accounts-bride"><summary>신부측</summary></details>
-      <details id="accounts-groom"><summary>신랑측</summary></details>
+      <details id="accounts-bride"><summary data-t="bride.side">신부측</summary></details>
+      <details id="accounts-groom"><summary data-t="groom.side">신랑측</summary></details>
     </div>
-    <p class="fine-note">예식장 사정상 화환 반입이 어려운 관계로, 축하 화환은 정중히 사양합니다. 따뜻한 마음만 감사히 받겠습니다.</p>
+    <p class="fine-note" data-t="account.note">예식장 사정상 화환 반입이 어려운 관계로, 축하 화환은 정중히 사양합니다. 따뜻한 마음만 감사히 받겠습니다.</p>
   </section>
 
-  <p class="footer">이현민 · 김의신</p>
+  <p class="footer" data-t="footer">이현민 · 김의신</p>
 </main>
 
 <div class="lightbox" id="lightbox" hidden>
-  <button class="lb-btn lb-close" aria-label="닫기">×</button>
-  <button class="lb-btn lb-prev" aria-label="이전 사진">‹</button>
+  <button class="lb-btn lb-close" aria-label="닫기" data-t-label="close">×</button>
+  <button class="lb-btn lb-prev" aria-label="이전 사진" data-t-label="photo.prev">‹</button>
   <img alt="">
-  <button class="lb-btn lb-next" aria-label="다음 사진">›</button>
+  <button class="lb-btn lb-next" aria-label="다음 사진" data-t-label="photo.next">›</button>
   <span class="lb-count"></span>
 </div>
 <div class="toast" id="toast" hidden></div>

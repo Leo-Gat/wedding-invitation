@@ -46,4 +46,36 @@ export const CONFIG = {
     cover: 'img/illustration.webp',
     gallery: [1, 2, 3, 4, 5, 6, 8, 7, 9, 10, 11, 12, 14, 13].map((i) => ({ src: `img/photo-${i}.jpg`, medium: `img/photo-${i}-m.jpg` })),
   },
+
+  // 영어 화면에서 위 내용 대신 쓰는 값. 여기 없는 것(계좌번호 등)은 위의 값을 그대로 쓴다.
+  // 표지·제목·꼬리말처럼 여기 없는 영어 문구는 en.js에 있다.
+  en: {
+    coverNames: 'Hyunmin & Euisin',
+    dateText: 'Saturday, April 24, 2027',
+    groom: {
+      name: 'Euisin Kim',
+      father: 'Sangman Kim',
+      mother: 'Ryeoil Kim',
+      relation: 'Son',
+      accounts: [{ label: 'Groom, Euisin Kim', bank: '[채울 것: 은행 영어 이름]' }],
+    },
+    bride: {
+      name: 'Hyunmin Lee',
+      father: 'Seongchan Lee',
+      mother: 'Mikyung Lee',
+      relation: 'Daughter',
+      accounts: [{ label: 'Bride, Hyunmin Lee', bank: '[채울 것: 은행 영어 이름]' }],
+    },
+    venue: {
+      name: 'Seoul Eoullim Plaza',
+      address: '489 Gonghang-daero, Gangseo-gu, Seoul',
+    },
+    greeting: [
+      'Two people who have long listened',
+      'to each other’s stories',
+      'are now beginning one of their own.',
+      'It would be our greatest joy',
+      'to have you open the first chapter with us.',
+    ].join('\n'),
+  },
 };

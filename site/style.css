@@ -95,6 +95,8 @@ body:not([data-wave='1']) [data-wave-only='1'], body[data-wave='1'] [data-wave-o
 .cover .names svg { position: absolute; left: 0; top: calc(50% - 0.5em); height: 1em; overflow: visible; fill: var(--text); }
 .cover .names.drawn { color: transparent; }
 .names .pen { fill: none; stroke: #fff; }
+/* 두 말의 이름 가운데 지금 말의 것만 보인다 */
+html[lang='en'] .names:not(.names-en), html:not([lang='en']) .names-en { display: none; }
 
 
 /* 1부·2부 안내: 상자 없이 섹션 바탕색으로만 나눈다 */
@@ -283,6 +285,25 @@ body:not([data-wave='1']) [data-wave-only='1'], body[data-wave='1'] [data-wave-o
 .music-btn:not(.playing) .record { opacity: 0.8; }
 .music-btn:not(.playing)::after { content: ''; position: absolute; left: 5px; top: 21px; width: 34px; height: 2px; border-radius: 1px; background: #f8f6f0; box-shadow: 0 0 0 1px #1b1918; transform: rotate(-45deg); }
 
+/* 한국어·영어 버튼(왼쪽 위). 음악 버튼과 같은 크기로 마주 본다. 링크를 열자마자 뜨는 참석 팝업보다 위에 있어야 그때도 누를 수 있다 */
+.lang-btn {
+  position: fixed; top: calc(14px + env(safe-area-inset-top)); left: max(14px, calc(50% - var(--page-width) / 2 + 14px)); z-index: 45;
+  width: 44px; height: 44px; padding: 0; border: 1px solid var(--line); border-radius: 50%;
+  background: var(--bg); color: var(--text); box-shadow: 0 1px 5px rgba(61, 52, 44, 0.35);
+  font-size: 14px; font-weight: 600; line-height: 1; letter-spacing: 0.04em;
+}
+
+/* 영어 화면: 낱말이 길어 칸 너비와 글자 사이만 조금 고친다 */
+html[lang='en'] .greeting .body, html[lang='en'] .program-intro { letter-spacing: 0; }
+html[lang='en'] .program-info div { grid-template-columns: 52px 1fr; }
+html[lang='en'] .dday { font-size: 46px; }
+html[lang='en'] .venue-address { font-size: 14px; }
+html[lang='en'] .program-en { display: none; } /* 제목과 같은 말이 두 번 나오지 않게 */
+html[lang='en'] .program-title { margin-bottom: 22px; }
+html[lang='en'] .rsvp-row { grid-template-columns: 76px 1fr; }
+html[lang='en'] .rsvp-toggle { flex-wrap: wrap; }
+html[lang='en'] .rsvp-toggle button { flex: 1 1 auto; padding-left: 6px; padding-right: 6px; font-size: 15px; }
+
 /* ── 움직임 ──
    휴대폰에서 '동작 줄이기'를 켠 분께는 아무것도 움직이지 않는다. */
 @media (prefers-reduced-motion: no-preference) {
@@ -293,7 +314,9 @@ body:not([data-wave='1']) [data-wave-only='1'], body[data-wave='1'] [data-wave-o
   .sparkle.s3 { animation: twinkle 3.8s ease-in-out 1.6s infinite; }
   .cover.away .sparkle { animation-play-state: paused; } /* 화면 밖에서는 멈춘다(main.js) */
   /* 이름: 준비되기 전에 글씨가 번쩍 보이지 않게 비워 둔다. 스크립트가 못 돌면 5초 뒤 그냥 보인다 */
-  .cover .names:not(.ready) { visibility: hidden; animation: names-show 0s 5s forwards; }
+  .cover .names:not(.ready):not(.names-en) { visibility: hidden; animation: names-show 0s 5s forwards; }
+  .names-en:not(.writing):not(.written) { clip-path: inset(-20% 100% -20% 0); }
+  .names-en.writing { animation: write-en 3.5s linear both; }
   .names.writing .pen { animation: write 0.3s ease-in-out both; }
   /* 레코드판: 멈추면 그 자리에 서고, 다시 켜면 이어서 돈다 */
   .music-btn .record { animation: record-spin 4s linear infinite paused; }
@@ -301,5 +324,6 @@ body:not([data-wave='1']) [data-wave-only='1'], body[data-wave='1'] [data-wave-o
 }
 @keyframes twinkle { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(.72) rotate(12deg); opacity: .55; } }
 @keyframes names-show { to { visibility: visible; } }
+@keyframes write-en { from { clip-path: inset(-20% 100% -20% 0); } to { clip-path: inset(-20% -5% -20% 0); } }
 @keyframes write { to { stroke-dashoffset: 0; } }
 @keyframes record-spin { to { transform: rotate(360deg); } }

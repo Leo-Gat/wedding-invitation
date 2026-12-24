@@ -6,6 +6,12 @@ export const ATTEND_LABEL = {
   absent: '불참석',
 };
 
+export const ATTEND_LABEL_EN = {
+  performance: 'Performance',
+  exhibition: 'Exhibition',
+  absent: 'Decline',
+};
+
 export function choicesFor({ wave, performanceOpen }) {
   return wave === 1 && performanceOpen ? ['performance', 'exhibition', 'absent'] : ['exhibition', 'absent'];
 }
@@ -16,6 +22,12 @@ export function fieldsFor(attend) {
   return ['side', 'name', 'phone', 'meal', 'count'];
 }
 
+// 해외 번호(+1 (415) 555-1234)도 받는다. 서버는 숫자와 -만 받으므로 +는 국제전화 앞자리 00으로 바꾼다.
+export function cleanPhone(phone) {
+  const s = String(phone ?? '').trim();
+  return s.startsWith('+') ? `00${s.replace(/[\s().+-]/g, '')}` : s;
+}
+
 // 보이는 칸만 담아 서버 본문을 만든다. 숫자 칸은 숫자로 바꾼다.
 // 식사 인원은 따로 묻지 않는다: 식사하면 함께 오는 사람 모두 식사로 센다.
 export function toPayload(form, respondentId, key) {
@@ -23,6 +35,7 @@ export function toPayload(form, respondentId, key) {
   for (const f of fieldsFor(form.attend)) {
     if (f === 'count') payload[f] = Number(form[f]);
     else if (f === 'meal') payload[f] = form.meal === true;
+    else if (f === 'phone') payload[f] = cleanPhone(form[f]);
     else payload[f] = form[f] ?? '';
   }
   if (payload.meal === true) payload.mealCount = payload.count;
@@ -41,7 +54,9 @@ export function daysUntil(targetIso, nowMs) {
 }
 
 // 달력 아래 손글씨 디데이. 예식이 지나면 아무것도 쓰지 않는다.
-export function ddayLabel(left) {
+export function ddayLabel(left, lang = 'ko') {
+  if (lang === 'en' && left > 0) return left === 1 ? '1 day to go' : `${left} days to go`;
+  if (lang === 'en') return left === 0 ? 'Today' : '';
   if (left > 0) return `D-${left}`;
   return left === 0 ? 'D-Day' : '';
 }
@@ -70,6 +85,31 @@ const FIELD_MESSAGE = {
 };
 
 const CHECK_AGAIN = '다시 한번 확인해 주세요.';
+
+const FIELD_MESSAGE_EN = {
+  attend: 'Please choose how you will join us.',
+  side: 'Please choose the bride’s or groom’s side.',
+  name: 'Please enter your name.',
+  count: 'Please enter a number of guests from 1 to 10.',
+  meal: 'Please let us know about the meal.',
+  mealCount: 'The meal count can’t be larger than the number of guests.',
+  entryTime: 'Please choose your arrival time.',
+  phone: 'Please check the phone number.',
+  message: 'Please write a message.',
+};
+
+const CHECK_AGAIN_EN = 'Please check your answers once more.';
+
+export function reasonMessageEn(reason, wave, field, previous) {
+  if (reason === 'network') return 'The connection is unstable. Please send it again.';
+  if ((reason === 'full' || reason === 'closed') && previous?.attend === 'performance') {
+    return `Your performance booking (party of ${previous.count}) is unchanged. No more seats can be added.`;
+  }
+  if (reason === 'full' && wave === 1) return 'The performance is fully booked. Would you join us at the exhibition instead?';
+  if (reason === 'closed' && wave === 1) return 'Performance RSVPs closed on February 24. Would you join us at the exhibition instead?';
+  if (reason === 'invalid') return FIELD_MESSAGE_EN[field] || CHECK_AGAIN_EN;
+  return CHECK_AGAIN_EN;
+}
 
 export function reasonMessage(reason, wave, field, previous) {
   if (reason === 'network') return '연결이 잠시 불안해요. 다시 보내 주세요.';
@@ -104,7 +144,7 @@ export function missingField(form) {
   if (!form.side) return 'side';
   if (fields.includes('entryTime') && !form.entryTime) return 'entryTime';
   if (!String(form.name || '').trim()) return 'name';
-  if (fields.includes('phone') && form.phone && !/^[0-9-]{9,15}$/.test(form.phone)) return 'phone';
+  if (fields.includes('phone') && form.phone && !/^[0-9-]{9,15}$/.test(cleanPhone(form.phone))) return 'phone';
   if (fields.includes('meal') && typeof form.meal !== 'boolean') return 'meal';
   if (fields.includes('count') && !/^(10|[1-9])$/.test(String(form.count ?? '').trim())) return 'count';
   return null;

@@ -37,6 +37,12 @@ function svg(tag, attrs, parent) {
   return e;
 }
 
+// 영어 이름은 왼쪽에서 오른쪽으로 써지듯 드러난다(style.css .names-en). 다 쓰면 표시를 걷어, 말을 바꿔도 다시 써지지 않는다.
+function writeEnglish(root = document.querySelector('.cover .names-en')) {
+  root?.classList.add('writing');
+  setTimeout(() => root?.classList.replace('writing', 'written'), TOTAL_MS + 200);
+}
+
 // 바로 쓰지 않고 빈칸으로 준비만 한다. 돌려주는 함수를 부르면 쓰기 시작한다.
 export function initNames(root = document.querySelector('.cover .names')) {
   const spans = root ? [...root.children] : [];
@@ -45,7 +51,7 @@ export function initNames(root = document.querySelector('.cover .names')) {
   // 동작 줄이기를 켰거나, 이름을 고쳐 획순이 없는 글자가 있으면 그냥 글씨로 둔다.
   if (!known || matchMedia('(prefers-reduced-motion: reduce)').matches) {
     root?.classList.add('ready');
-    return () => {};
+    return () => writeEnglish();
   }
 
   const pens = new Map();
@@ -84,6 +90,7 @@ export function initNames(root = document.querySelector('.cover .names')) {
   }
 
   return () => {
+    writeEnglish();
     root.classList.add('writing');
     // 다 쓰면 가리개를 걷어 온전한 글씨를 남긴다.
     setTimeout(() => masked.forEach((ink) => ink.removeAttribute('mask')), total + 200);

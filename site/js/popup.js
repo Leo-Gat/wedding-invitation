@@ -1,12 +1,19 @@
 // 참석 팝업. 하객이 쓴 값은 모두 textContent·value로만 다룬다.
-import { ATTEND_LABEL, popupChoices, fieldsFor, toPayload, reasonMessage, missingField, startForm } from './rules.js';
+import { ATTEND_LABEL, ATTEND_LABEL_EN, popupChoices, fieldsFor, toPayload, reasonMessage, reasonMessageEn, missingField, startForm } from './rules.js';
+import { t, onLangChange } from './i18n.js';
 
 const SUB_LABEL = {
   performance: '오후 2시 B동 1층 로비를 통해 입장',
   exhibition: '오후 4시 ~ 6시 · B동 3층 대회의실',
 };
 
-const SUBMIT_LABEL = '참석 여부 보내기';
+const SUB_LABEL_EN = {
+  performance: '2:00 PM. Enter through the 1F lobby of Building B',
+  exhibition: '4:00 – 6:00 PM. Main Conference Room, Building B, 3F',
+};
+
+const submitLabel = () => t('참석 여부 보내기', 'Send RSVP');
+const sendingLabel = () => t('보내는 중…', 'Sending…');
 
 function el(tag, attrs = {}, text) {
   const e = document.createElement(tag);
@@ -31,22 +38,25 @@ function respondentId() {
 // 팝업 제목 아래 안내 (12/17 의신 문구). 1차는 공연 회신을 받는 동안만, 그 밖에는 2차 문구.
 const SUB_WAVE1 = '두 사람의 첫 장에 소중한 자리를 미리 마련해 두려 합니다.\n2월 24일까지 참석 여부를 전해 주세요.';
 const SUB_WAVE2 = '편하신 시간에 오셔서 저희의 시간을 함께 거닐어 주세요.\n오시는 시간을 미리 남겨 주시면 기쁘게 맞이하겠습니다.';
+const SUB_WAVE1_EN = 'We would love to save a special place for you.\nPlease let us know by February 24.';
+const SUB_WAVE2_EN = 'Come at a time that suits you and share the day with us.\nLet us know when to expect you.';
 
 export function initPopup(api, initialStatus, key) {
   let status = initialStatus;
   let saved = load('rsvp');
   let form = startForm(saved);
   let sending = false;
+  let say = () => ''; // 아래쪽 안내 한 줄. 말을 바꿔도 다시 적을 수 있게 함수로 둔다
 
   // 뼈대
   const overlay = el('div', { class: 'rsvp-overlay', hidden: '' });
   const sheet = el('div', { class: 'rsvp-sheet', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'rsvp-title' });
-  const close = el('button', { class: 'rsvp-close', type: 'button', 'aria-label': '닫기' }, '×');
+  const close = el('button', { class: 'rsvp-close', type: 'button', 'aria-label': '' }, '×');
   const sub = el('p', { class: 'rsvp-sub' });
-  const title = el('h2', { class: 'rsvp-title', id: 'rsvp-title' }, '참석 여부');
+  const title = el('h2', { class: 'rsvp-title', id: 'rsvp-title' });
   const fieldsBox = el('div', { class: 'rsvp-fields' });
   const message = el('p', { class: 'rsvp-message', role: 'alert' });
-  const submit = el('button', { class: 'rsvp-submit', type: 'button' }, SUBMIT_LABEL);
+  const submit = el('button', { class: 'rsvp-submit', type: 'button' });
   // 안내와 칸만 스크롤하고, 제목·닫기와 보내기 버튼은 늘 제자리에 둔다.
   const scroll = el('div', { class: 'rsvp-scroll' });
   scroll.append(sub, fieldsBox);
@@ -60,8 +70,29 @@ export function initPopup(api, initialStatus, key) {
   new ResizeObserver(showMore).observe(fieldsBox);
   overlay.append(sheet);
 
-  const fab = el('button', { class: 'rsvp-fab', type: 'button' }, '참석 여부 등록');
+  const fab = el('button', { class: 'rsvp-fab', type: 'button' });
   document.body.append(overlay, fab);
+
+  function setMessage(fn) {
+    say = fn;
+    message.textContent = say();
+  }
+
+  // 늘 떠 있는 글자(제목·버튼). 처음 한 번, 그리고 말을 바꿀 때마다 적는다.
+  function labelFrame() {
+    title.textContent = t('참석 여부', 'RSVP');
+    close.setAttribute('aria-label', t('닫기', 'Close'));
+    submit.textContent = sending ? sendingLabel() : submitLabel();
+    fab.textContent = t('참석 여부 등록', 'RSVP');
+    message.textContent = say();
+  }
+  labelFrame();
+  onLangChange(() => {
+    const sent = submit.hidden; // 다 보낸 뒤 숨긴 버튼이 되살아나지 않게
+    render();
+    submit.hidden = sent;
+    labelFrame();
+  });
 
   // 작은 부품
   function toggleGroup(name, options, current, onPick) {
@@ -94,34 +125,34 @@ export function initPopup(api, initialStatus, key) {
   function render() {
     const choices = popupChoices(status, saved?.attend);
     if (form.attend && !choices.includes(form.attend)) form.attend = null;
-    sub.textContent = status.wave === 1 && status.performanceOpen ? SUB_WAVE1 : SUB_WAVE2;
+    sub.textContent = status.wave === 1 && status.performanceOpen ? t(SUB_WAVE1, SUB_WAVE1_EN) : t(SUB_WAVE2, SUB_WAVE2_EN);
 
     fieldsBox.replaceChildren();
-    const side = toggleGroup('측', [['bride', '신부측'], ['groom', '신랑측']], form.side, (v) => { form.side = v; render(); });
+    const side = toggleGroup(t('측', 'Side'), [['bride', t('신부측', 'Bride’s side')], ['groom', t('신랑측', 'Groom’s side')]], form.side, (v) => { form.side = v; render(); });
     side.classList.add('rsvp-side');
     fieldsBox.append(side);
 
-    const attend = toggleGroup('참석', choices.map((c) => [c, ATTEND_LABEL[c]]), form.attend, (v) => { form.attend = v; message.textContent = ''; render(); });
-    fieldsBox.append(row('참석', attend, SUB_LABEL[form.attend]));
+    const attend = toggleGroup(t('참석', 'Attending'), choices.map((c) => [c, t(ATTEND_LABEL, ATTEND_LABEL_EN)[c]]), form.attend, (v) => { form.attend = v; setMessage(() => ''); render(); });
+    fieldsBox.append(row(t('참석', 'Attending'), attend, t(SUB_LABEL, SUB_LABEL_EN)[form.attend]));
 
     submit.hidden = !form.attend;
     if (!form.attend) return;
     const fields = fieldsFor(form.attend);
 
     if (fields.includes('entryTime')) {
-      fieldsBox.append(row('입장 시각', toggleGroup('입장 시각', [['16:00', '4:00'], ['16:30', '4:30'], ['17:00', '5:00']], form.entryTime, (v) => { form.entryTime = v; render(); }), '식사는 6시까지예요. 5시까지 와 주시면 여유로워요'));
+      fieldsBox.append(row(t('입장 시각', 'Arrival'), toggleGroup(t('입장 시각', 'Arrival time'), [['16:00', '4:00'], ['16:30', '4:30'], ['17:00', '5:00']], form.entryTime, (v) => { form.entryTime = v; render(); }), t('식사는 6시까지예요. 5시까지 와 주시면 여유로워요', 'The meal is served until 6 PM, so arriving by 5 PM is best')));
     }
-    fieldsBox.append(row('성함', textInput('name', { type: 'text', maxlength: '30', autocomplete: 'off' })));
+    fieldsBox.append(row(t('성함', 'Name'), textInput('name', { type: 'text', maxlength: '30', autocomplete: 'off' })));
     if (fields.includes('phone')) {
-      fieldsBox.append(row('전화번호', textInput('phone', { type: 'tel', inputmode: 'tel', maxlength: '15', autocomplete: 'tel', placeholder: '선택' })));
+      fieldsBox.append(row(t('전화번호', 'Phone'), textInput('phone', { type: 'tel', inputmode: 'tel', maxlength: '24', autocomplete: 'tel', placeholder: t('선택', 'Optional') })));
     }
     if (fields.includes('meal')) {
-      fieldsBox.append(row('식사', toggleGroup('식사', [[true, '예정'], [false, '미예정']], form.meal, (v) => { form.meal = v; render(); })));
+      fieldsBox.append(row(t('식사', 'Meal'), toggleGroup(t('식사', 'Meal'), [[true, t('예정', 'Yes')], [false, t('미예정', 'No')]], form.meal, (v) => { form.meal = v; render(); })));
     }
     if (fields.includes('count')) {
       const box = el('div', { class: 'rsvp-count' });
-      box.append(textInput('count', { type: 'text', inputmode: 'numeric', maxlength: '2', 'aria-label': '본인 포함 총 인원' }), el('span', {}, '명'));
-      fieldsBox.append(row('본인 포함 총', box, '아기는 따로 자리가 필요할 때만 함께 세어 주세요'));
+      box.append(textInput('count', { type: 'text', inputmode: 'numeric', maxlength: '2', 'aria-label': t('본인 포함 총 인원', 'Total guests including you') }), el('span', {}, t('명', 'incl. you')));
+      fieldsBox.append(row(t('본인 포함 총', 'Guests'), box, t('아기는 따로 자리가 필요할 때만 함께 세어 주세요', 'Count babies only if they need their own seat')));
     }
   }
 
@@ -132,7 +163,7 @@ export function initPopup(api, initialStatus, key) {
     if (!overlay.hidden) render();
   }
   function open(refresh = true) {
-    message.textContent = '';
+    setMessage(() => '');
     render();
     overlay.hidden = false;
     scroll.scrollTop = 0;
@@ -153,25 +184,31 @@ export function initPopup(api, initialStatus, key) {
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !overlay.hidden) hide(); });
   fab.addEventListener('click', () => open());
 
+  // 그때의 차수·지난 회신을 붙잡아 두고, 말만 나중에 고른다.
+  function sayReason(reason, field, previous) {
+    const wave = status.wave;
+    setMessage(() => t(reasonMessage, reasonMessageEn)(reason, wave, field, previous));
+  }
+
   submit.addEventListener('click', async () => {
     if (sending) return;
     const missing = missingField(form);
-    if (missing) { message.textContent = reasonMessage('invalid', status.wave, missing); return; }
+    if (missing) { sayReason('invalid', missing); return; }
 
     sending = true;
     submit.disabled = true;
-    submit.textContent = '보내는 중…';
-    message.textContent = '';
+    submit.textContent = sendingLabel();
+    setMessage(() => '');
     const res = await api.submitRsvp(toPayload(form, respondentId(), key));
     sending = false;
     submit.disabled = false;
-    submit.textContent = SUBMIT_LABEL;
+    submit.textContent = submitLabel();
 
     if (res.ok) {
       const keep = { ...form, count: form.count === '' ? '' : Number(form.count) };
       localStorage.setItem('rsvp', JSON.stringify(keep));
       saved = keep;
-      message.textContent = '고맙습니다. 잘 받았어요.';
+      setMessage(() => t('고맙습니다. 잘 받았어요.', 'Thank you. We have received your RSVP.'));
       submit.hidden = true;
       setTimeout(hide, 1500);
       return;
@@ -187,7 +224,7 @@ export function initPopup(api, initialStatus, key) {
       }
       render();
     }
-    message.textContent = reasonMessage(res.reason, status.wave, res.field, saved);
+    sayReason(res.reason, res.field, saved);
   });
 
   if (!saved) open(false);

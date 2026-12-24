@@ -2,10 +2,11 @@
 import { CONFIG } from '../config.js';
 import { createApi } from './api.js';
 import { fakeOptionsFromSearch } from './fake-api.js';
-import { renderPage, applyStatus } from './page.js';
+import { renderPage, renderText, applyStatus } from './page.js';
 import { initPopup } from './popup.js';
 import { initMusic } from './music.js';
 import { initNames } from './names.js';
+import { initLang, onLangChange, localConfig } from './i18n.js';
 
 const params = new URLSearchParams(location.search);
 const key = params.get('k') || '';
@@ -13,7 +14,9 @@ const api = createApi({ apiUrl: CONFIG.apiUrl, fake: { ...fakeOptionsFromSearch(
 
 // 키가 있으면 1차로 보고 먼저 그린 뒤, 서버 답이 오면 고친다. 서버에 닿지 못해도 정원은 제출 때 서버가 다시 지킨다.
 const provisional = { ok: true, wave: key ? 1 : 2, performanceOpen: Boolean(key) };
-renderPage(CONFIG);
+initLang();
+renderPage(localConfig(CONFIG));
+onLangChange(() => renderText(localConfig(CONFIG)));
 const writeNames = initNames();
 applyStatus(provisional);
 const popup = initPopup(api, provisional, key);
