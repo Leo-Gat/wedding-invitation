@@ -21,6 +21,12 @@ initMusic();
 // 팝업에 가려 지나가 버리지 않게, 팝업을 닫은 뒤에 이름을 쓴다(이미 회신한 분은 팝업이 없으니 바로).
 popup.closed.then(writeNames);
 
+// 표지가 화면 밖에 있는 동안은 별 반짝임을 멈춘다. 안 보이는 별이 스크롤을 무겁게 하지 않게.
+if ('IntersectionObserver' in window) {
+  const cover = document.querySelector('.cover');
+  new IntersectionObserver(([e]) => cover.classList.toggle('away', !e.isIntersecting)).observe(cover);
+}
+
 export const ready = api.status(key).then((status) => {
   if (status.ok) {
     applyStatus(status);

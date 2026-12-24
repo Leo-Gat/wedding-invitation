@@ -43,7 +43,7 @@ export const CONFIG = {
 
   // 사진은 원본을 줄인 웹용 사본(img/). 원본은 따로 보관한다. 순서는 배열 순서(12/18: 7·8 바꿈, 7은 재보정본, 10·11 사이에 14 → 화면 11번째(14)를 13번째 뒤로).
   photos: {
-    cover: 'img/illustration.jpg',
+    cover: 'img/illustration.webp',
     gallery: [1, 2, 3, 4, 5, 6, 8, 7, 9, 10, 11, 12, 14, 13].map((i) => ({ src: `img/photo-${i}.jpg`, medium: `img/photo-${i}-m.jpg` })),
   },
 };
