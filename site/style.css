@@ -218,16 +218,23 @@ body:not([data-wave='1']) [data-wave-only='1'], body[data-wave='1'] [data-wave-o
 }
 .rsvp-overlay[hidden] { display: none; }
 .rsvp-sheet {
-  position: relative; width: 100%; max-width: var(--page-width); max-height: 92vh; overflow-y: auto;
-  background: var(--bg); border-radius: 18px 18px 0 0; padding: 26px 20px calc(18px + env(safe-area-inset-bottom));
+  /* 무엇을 골라도 높이는 같다. 불참석이 꼭 맞게 들어가고, 칸이 더 많은 공연·전시는 안에서 스크롤한다 */
+  position: relative; width: 100%; max-width: var(--page-width); height: min(calc(540px + env(safe-area-inset-bottom)), 92vh);
+  display: flex; flex-direction: column; overflow: hidden;
+  background: var(--bg); border-radius: 18px 18px 0 0;
 }
+.rsvp-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 20px 14px; }
+.rsvp-foot { position: relative; padding: 0 20px calc(18px + env(safe-area-inset-bottom)); }
+/* 아래에 칸이 더 있으면 흐려지며 이어지고, 작은 화살표가 보인다 */
+.rsvp-foot.more::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 28px; background: linear-gradient(rgba(248, 246, 240, 0), var(--bg)); pointer-events: none; }
+.rsvp-foot.more::after { content: ''; position: absolute; left: 50%; bottom: calc(100% - 4px); width: 9px; height: 9px; margin-left: -5px; border: solid var(--accent-dark); border-width: 0 2px 2px 0; transform: rotate(45deg); pointer-events: none; }
 @media (min-height: 700px) and (min-width: 480px) {
   .rsvp-overlay { align-items: center; }
   .rsvp-sheet { border-radius: 18px; }
 }
-.rsvp-close { position: absolute; top: 12px; right: 10px; background: none; border: 0; font-size: 30px; line-height: 1; color: var(--text); padding: 6px 10px; }
-.rsvp-title { font-family: var(--font-title); font-size: 22px; margin: 0; }
-.rsvp-sub { margin: 6px 0 18px; font-size: 14px; line-height: 1.7; color: var(--text-soft); white-space: pre-line; word-break: keep-all; }
+.rsvp-close { position: absolute; z-index: 1; top: 12px; right: 10px; background: none; border: 0; font-size: 30px; line-height: 1; color: var(--text); padding: 6px 10px; }
+.rsvp-title { font-family: var(--font-title); font-size: 22px; margin: 0; padding: 26px 20px 6px; }
+.rsvp-sub { margin: 0 0 18px; font-size: 14px; line-height: 1.7; color: var(--text-soft); white-space: pre-line; word-break: keep-all; }
 .rsvp-fields { text-align: left; }
 .rsvp-side { padding-bottom: 12px; margin-bottom: 6px; border-bottom: 1px dashed var(--line); }
 .rsvp-side button { padding: 12px 0; font-size: 16px; }

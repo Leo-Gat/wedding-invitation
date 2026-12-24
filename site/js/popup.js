@@ -1,5 +1,5 @@
 // 참석 팝업. 하객이 쓴 값은 모두 textContent·value로만 다룬다.
-import { ATTEND_LABEL, popupChoices, fieldsFor, toPayload, reasonMessage, missingField } from './rules.js';
+import { ATTEND_LABEL, popupChoices, fieldsFor, toPayload, reasonMessage, missingField, startForm } from './rules.js';
 
 const SUB_LABEL = {
   performance: '오후 2시 B동 1층 로비를 통해 입장',
@@ -28,10 +28,6 @@ function respondentId() {
   return id;
 }
 
-function blankForm() {
-  return { attend: null, side: null, name: '', phone: '', count: '', meal: null, entryTime: null };
-}
-
 // 팝업 제목 아래 안내 (12/17 의신 문구). 1차는 공연 회신을 받는 동안만, 그 밖에는 2차 문구.
 const SUB_WAVE1 = '두 사람의 첫 장에 소중한 자리를 미리 마련해 두려 합니다.\n2월 24일까지 참석 여부를 전해 주세요.';
 const SUB_WAVE2 = '편하신 시간에 오셔서 저희의 시간을 함께 거닐어 주세요.\n오시는 시간을 미리 남겨 주시면 기쁘게 맞이하겠습니다.';
@@ -39,20 +35,29 @@ const SUB_WAVE2 = '편하신 시간에 오셔서 저희의 시간을 함께 거�
 export function initPopup(api, initialStatus, key) {
   let status = initialStatus;
   let saved = load('rsvp');
-  let form = saved ? { ...blankForm(), ...saved } : blankForm();
+  let form = startForm(saved);
   let sending = false;
 
   // 뼈대
   const overlay = el('div', { class: 'rsvp-overlay', hidden: '' });
   const sheet = el('div', { class: 'rsvp-sheet', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'rsvp-title' });
   const close = el('button', { class: 'rsvp-close', type: 'button', 'aria-label': '닫기' }, '×');
-  const head = el('div', { class: 'rsvp-head' });
   const sub = el('p', { class: 'rsvp-sub' });
-  head.append(el('h2', { class: 'rsvp-title', id: 'rsvp-title' }, '참석 여부'), sub);
+  const title = el('h2', { class: 'rsvp-title', id: 'rsvp-title' }, '참석 여부');
   const fieldsBox = el('div', { class: 'rsvp-fields' });
   const message = el('p', { class: 'rsvp-message', role: 'alert' });
   const submit = el('button', { class: 'rsvp-submit', type: 'button' }, SUBMIT_LABEL);
-  sheet.append(close, head, fieldsBox, message, submit);
+  // 안내와 칸만 스크롤하고, 제목·닫기와 보내기 버튼은 늘 제자리에 둔다.
+  const scroll = el('div', { class: 'rsvp-scroll' });
+  scroll.append(sub, fieldsBox);
+  const foot = el('div', { class: 'rsvp-foot' });
+  foot.append(message, submit);
+  sheet.append(title, close, scroll, foot);
+  // 아래에 칸이 더 남아 있으면 화살표로 알린다.
+  const showMore = () => foot.classList.toggle('more', scroll.scrollHeight - scroll.clientHeight - scroll.scrollTop > 8);
+  scroll.addEventListener('scroll', showMore, { passive: true });
+  new ResizeObserver(showMore).observe(scroll);
+  new ResizeObserver(showMore).observe(fieldsBox);
   overlay.append(sheet);
 
   const fab = el('button', { class: 'rsvp-fab', type: 'button' }, '참석 여부 등록');
@@ -106,9 +111,9 @@ export function initPopup(api, initialStatus, key) {
     if (fields.includes('entryTime')) {
       fieldsBox.append(row('입장 시각', toggleGroup('입장 시각', [['16:00', '4:00'], ['16:30', '4:30'], ['17:00', '5:00']], form.entryTime, (v) => { form.entryTime = v; render(); }), '식사는 6시까지예요. 5시까지 와 주시면 여유로워요'));
     }
-    fieldsBox.append(row('성함', textInput('name', { type: 'text', maxlength: '30', autocomplete: 'name' })));
+    fieldsBox.append(row('성함', textInput('name', { type: 'text', maxlength: '30', autocomplete: 'off' })));
     if (fields.includes('phone')) {
-      fieldsBox.append(row('전화번호', textInput('phone', { type: 'tel', inputmode: 'tel', maxlength: '15', autocomplete: 'tel' })));
+      fieldsBox.append(row('전화번호', textInput('phone', { type: 'tel', inputmode: 'tel', maxlength: '15', autocomplete: 'tel', placeholder: '선택' })));
     }
     if (fields.includes('meal')) {
       fieldsBox.append(row('식사', toggleGroup('식사', [[true, '예정'], [false, '미예정']], form.meal, (v) => { form.meal = v; render(); })));
@@ -130,6 +135,7 @@ export function initPopup(api, initialStatus, key) {
     message.textContent = '';
     render();
     overlay.hidden = false;
+    scroll.scrollTop = 0;
     document.body.style.overflow = 'hidden';
     // 그사이 공연 자리가 찼을 수 있어 상태를 다시 받아 온다.
     if (refresh) api.status(key).then(update);

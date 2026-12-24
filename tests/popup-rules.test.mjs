@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { popupChoices, missingField } from '../site/js/rules.js';
+import { popupChoices, missingField, startForm } from '../site/js/rules.js';
 
 test('popupChoices: 이미 공연을 고른 1차 손님은 닫혀도 공연 버튼이 남음(인원 줄이기·식사 고치기용)', () => {
   assert.deepEqual(popupChoices({ wave: 1, performanceOpen: false }, 'performance'), ['performance', 'exhibition', 'absent']);
@@ -27,12 +27,20 @@ test('missingField: 보내기 전에 빠진 칸을 순서대로 알려 줌', () 
   assert.equal(missingField({ ...base, attend: 'performance', entryTime: null }), null);
 });
 
-test('missingField: 불참까지 모두 전화번호가 필수, 숫자만 적어도 됨', () => {
+test('missingField: 전화번호는 선택, 적었다면 형식을 봄(숫자만 적어도 됨)', () => {
   const base = { side: 'groom', name: '김', count: 2, meal: true, entryTime: '16:00' };
   for (const attend of ['performance', 'exhibition', 'absent']) {
-    assert.equal(missingField({ ...base, attend, phone: '' }), 'phone', attend);
-    assert.equal(missingField({ ...base, attend, phone: '   ' }), 'phone', attend);
-    assert.equal(missingField({ ...base, attend }), 'phone', attend);
+    assert.equal(missingField({ ...base, attend, phone: '' }), null, attend);
+    assert.equal(missingField({ ...base, attend }), null, attend);
     assert.equal(missingField({ ...base, attend, phone: '01012345678' }), null, attend);
+    assert.equal(missingField({ ...base, attend, phone: '010-12' }), 'phone', attend);
   }
+});
+
+test('startForm: 지난 회신은 되살리되 성함 칸은 비워 둠', () => {
+  assert.deepEqual(startForm(null), { attend: null, side: null, name: '', phone: '', count: '', meal: null, entryTime: null });
+  const f = startForm({ attend: 'exhibition', side: 'bride', name: '아무개', phone: '01012345678', count: 2, meal: true, entryTime: '16:30' });
+  assert.equal(f.name, '');
+  assert.equal(f.attend, 'exhibition');
+  assert.equal(f.count, 2);
 });

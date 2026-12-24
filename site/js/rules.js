@@ -91,6 +91,12 @@ export function popupChoices(status, previousAttend) {
   return choices;
 }
 
+// 팝업을 처음 그릴 때의 값. 지난 회신은 되살리되, 성함은 남의 이름이 적힌 것처럼 보이지 않게 늘 비워 둔다.
+export function startForm(saved) {
+  const blank = { attend: null, side: null, name: '', phone: '', count: '', meal: null, entryTime: null };
+  return saved ? { ...blank, ...saved, name: '' } : blank;
+}
+
 // 보내기 전에 빠지거나 틀린 칸. 없으면 null.
 export function missingField(form) {
   if (!form.attend) return 'attend';
@@ -98,7 +104,7 @@ export function missingField(form) {
   if (!form.side) return 'side';
   if (fields.includes('entryTime') && !form.entryTime) return 'entryTime';
   if (!String(form.name || '').trim()) return 'name';
-  if (fields.includes('phone') && !/^[0-9-]{9,15}$/.test(form.phone ?? '')) return 'phone';
+  if (fields.includes('phone') && form.phone && !/^[0-9-]{9,15}$/.test(form.phone)) return 'phone';
   if (fields.includes('meal') && typeof form.meal !== 'boolean') return 'meal';
   if (fields.includes('count') && !/^(10|[1-9])$/.test(String(form.count ?? '').trim())) return 'count';
   return null;
