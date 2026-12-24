@@ -1,9 +1,9 @@
 // 영어 화면 문구. 한국어 원문은 index.html에 있고, data-t(글자)·data-t-label(aria-label)·data-t-alt(그림 설명)의 이름으로 짝을 찾는다.
 // 이름·장소·인사말은 config.js의 en에 있다.
 export const EN = {
-  title: 'Hyunmin Lee & Euisin Kim are getting married',
-  footer: 'Hyunmin Lee · Euisin Kim',
-  'cover.alt': 'Illustration of Hyunmin Lee and Euisin Kim',
+  title: 'Hyunmin Lee & Euishin Kim are getting married',
+  footer: 'Hyunmin Lee · Euishin Kim',
+  'cover.alt': 'Illustration of Hyunmin Lee and Euishin Kim',
 
   time: 'Time',
   place: 'Place',
@@ -32,7 +32,7 @@ and celebrate with us.`,
   bride: 'Bride',
   groom: 'Groom',
   'bride.alt': 'Drawing of the bride, Hyunmin Lee',
-  'groom.alt': 'Drawing of the groom, Euisin Kim',
+  'groom.alt': 'Drawing of the groom, Euishin Kim',
 
   'gallery.label': 'Photos',
   'photo.prev': 'Previous photo',

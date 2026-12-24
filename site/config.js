@@ -50,14 +50,14 @@ export const CONFIG = {
   // 영어 화면에서 위 내용 대신 쓰는 값. 여기 없는 것(계좌번호 등)은 위의 값을 그대로 쓴다.
   // 표지·제목·꼬리말처럼 여기 없는 영어 문구는 en.js에 있다.
   en: {
-    coverNames: 'Hyunmin & Euisin',
+    coverNames: 'Hyunmin & Euishin',
     dateText: 'Saturday, April 24, 2027',
     groom: {
-      name: 'Euisin Kim',
+      name: 'Euishin Kim',
       father: 'Sangman Kim',
       mother: 'Ryeoil Kim',
       relation: 'Son',
-      accounts: [{ label: 'Groom, Euisin Kim', bank: '[채울 것: 은행 영어 이름]' }],
+      accounts: [{ label: 'Groom, Euishin Kim', bank: '[채울 것: 은행 영어 이름]' }],
     },
     bride: {
       name: 'Hyunmin Lee',
