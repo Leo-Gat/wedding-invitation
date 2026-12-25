@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { popupChoices, missingField, startForm, toPayload } from '../site/js/rules.js';
+import { loadGs } from './load-gs.mjs';
+import { ENTRY_TIMES, popupChoices, missingField, startForm, toPayload } from '../site/js/rules.js';
 
 test('popupChoices: 이미 공연을 고른 1차 손님은 닫혀도 공연 버튼이 남음(인원 줄이기·식사 고치기용)', () => {
   assert.deepEqual(popupChoices({ wave: 1, performanceOpen: false }, 'performance'), ['performance', 'exhibition', 'absent']);
@@ -43,6 +44,8 @@ test('startForm: 지난 회신은 되살리되 성함 칸은 비워 둠', () => 
   assert.equal(f.name, '');
   assert.equal(f.attend, 'exhibition');
   assert.equal(f.count, 2);
+  assert.equal(f.entryTime, null); // 없어진 4:30은 다시 고르게
+  assert.equal(startForm({ attend: 'exhibition', entryTime: '16:40' }).entryTime, '16:40');
 });
 
 test('해외 전화번호: +는 00으로 바꿔 서버가 받는 모양으로 보냄', () => {
@@ -51,4 +54,9 @@ test('해외 전화번호: +는 00으로 바꿔 서버가 받는 모양으로 �
   assert.equal(toPayload(form, 'id', '').phone, '0014155551234');
   assert.equal(toPayload({ ...form, phone: '010-1234-5678' }, 'id', '').phone, '010-1234-5678');
   assert.equal(missingField({ ...form, phone: '+1 23' }), 'phone');
+});
+
+test('화면의 입장 시각은 모두 서버가 받는 시각이다', () => {
+  const server = loadGs('apps-script/Logic.gs').ENTRY_TIMES;
+  for (const time of ENTRY_TIMES) assert.ok(server.includes(time), time);
 });

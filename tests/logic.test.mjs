@@ -53,7 +53,7 @@ function filled(n) {
 
 test('상수: 정원 120, 입장 시각 세 가지', () => {
   assert.equal(L.CAP, 120);
-  assert.deepEqual(plain(L.ENTRY_TIMES), ['16:00', '16:30', '17:00']);
+  assert.deepEqual(plain(L.ENTRY_TIMES), ['16:00', '16:20', '16:30', '16:40', '17:00']);
 });
 
 test('마감 경계: 24일 23:59:59 KST는 아직, 25일 0시 KST는 지남', () => {
@@ -170,7 +170,9 @@ test('summarize: 공연·전시 시간대·불참과 남은 자리', () => {
     performance: { people: 2, meals: 2 },
     exhibition: {
       '16:00': { people: 0, meals: 0 },
+      '16:20': { people: 0, meals: 0 },
       '16:30': { people: 3, meals: 1 },
+      '16:40': { people: 0, meals: 0 },
       '17:00': { people: 2, meals: 0 },
     },
     absent: 1,

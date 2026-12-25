@@ -1,5 +1,5 @@
 // 참석 팝업. 하객이 쓴 값은 모두 textContent·value로만 다룬다.
-import { ATTEND_LABEL, ATTEND_LABEL_EN, popupChoices, fieldsFor, toPayload, reasonMessage, reasonMessageEn, missingField, startForm } from './rules.js';
+import { ENTRY_TIMES, ATTEND_LABEL, ATTEND_LABEL_EN, popupChoices, fieldsFor, toPayload, reasonMessage, reasonMessageEn, missingField, startForm } from './rules.js';
 import { t, onLangChange } from './i18n.js';
 
 const SUB_LABEL = {
@@ -140,7 +140,7 @@ export function initPopup(api, initialStatus, key) {
     const fields = fieldsFor(form.attend);
 
     if (fields.includes('entryTime')) {
-      fieldsBox.append(row(t('입장 시각', 'Arrival'), toggleGroup(t('입장 시각', 'Arrival time'), [['16:00', '4:00'], ['16:30', '4:30'], ['17:00', '5:00']], form.entryTime, (v) => { form.entryTime = v; render(); }), t('식사는 6시까지예요. 5시까지 와 주시면 여유로워요', 'The meal is served until 6 PM, so arriving by 5 PM is best')));
+      fieldsBox.append(row(t('입장 시각', 'Arrival'), toggleGroup(t('입장 시각', 'Arrival time'), ENTRY_TIMES.map((v) => [v, `${Number(v.slice(0, 2)) - 12}${v.slice(2)}`]), form.entryTime, (v) => { form.entryTime = v; render(); }), t('식사는 6시까지예요. 5시까지 와 주시면 여유로워요', 'The meal is served until 6 PM, so arriving by 5 PM is best')));
     }
     fieldsBox.append(row(t('성함', 'Name'), textInput('name', { type: 'text', maxlength: '30', autocomplete: 'off' })));
     if (fields.includes('phone')) {

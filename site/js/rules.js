@@ -16,6 +16,9 @@ export function choicesFor({ wave, performanceOpen }) {
   return wave === 1 && performanceOpen ? ['performance', 'exhibition', 'absent'] : ['exhibition', 'absent'];
 }
 
+// 전시 입장 시각(20분 단위). 바꾸면 서버(apps-script/Logic.gs의 ENTRY_TIMES)도 함께 바꾸고 다시 배포해야 회신이 저장된다.
+export const ENTRY_TIMES = ['16:00', '16:20', '16:40', '17:00'];
+
 export function fieldsFor(attend) {
   if (attend === 'absent') return ['side', 'name', 'phone'];
   if (attend === 'exhibition') return ['side', 'entryTime', 'name', 'phone', 'meal', 'count'];
@@ -132,7 +135,10 @@ export function popupChoices(status, previousAttend) {
 // 팝업을 처음 그릴 때의 값. 지난 회신은 되살리되, 성함은 남의 이름이 적힌 것처럼 보이지 않게 늘 비워 둔다.
 export function startForm(saved) {
   const blank = { attend: null, side: null, name: '', phone: '', count: '', meal: null, entryTime: null };
-  return saved ? { ...blank, ...saved, name: '' } : blank;
+  if (!saved) return blank;
+  // 없어진 시각(예전 4:30)으로 회신했던 분은 새 시각을 다시 고르게 한다.
+  const entryTime = ENTRY_TIMES.includes(saved.entryTime) ? saved.entryTime : null;
+  return { ...blank, ...saved, name: '', entryTime };
 }
 
 // 보내기 전에 빠지거나 틀린 칸. 없으면 null.
