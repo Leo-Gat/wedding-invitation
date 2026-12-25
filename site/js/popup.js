@@ -2,6 +2,17 @@
 import { ATTEND_LABEL, ATTEND_LABEL_EN, popupChoices, fieldsFor, toPayload, reasonMessage, reasonMessageEn, missingField, startForm } from './rules.js';
 import { t, onLangChange } from './i18n.js';
 
+// 인원 칸 도움말. 공연은 좌석을, 전시는 자리 없이 식사만 미리 헤아린다.
+const COUNT_HELP = {
+  performance: '아기는 따로 자리가 필요할 때만 함께 세어 주세요',
+  exhibition: '아기는 식사가 필요할 때만 함께 세어 주세요',
+};
+
+const COUNT_HELP_EN = {
+  performance: 'Count babies only if they need their own seat',
+  exhibition: 'Count babies only if they need a meal',
+};
+
 const SUB_LABEL = {
   performance: '오후 2시 B동 1층 로비를 통해 입장',
   exhibition: '오후 4시 ~ 6시 · B동 3층 대회의실',
@@ -152,7 +163,7 @@ export function initPopup(api, initialStatus, key) {
     if (fields.includes('count')) {
       const box = el('div', { class: 'rsvp-count' });
       box.append(textInput('count', { type: 'text', inputmode: 'numeric', maxlength: '2', 'aria-label': t('본인 포함 총 인원', 'Total guests including you') }), el('span', {}, t('명', 'incl. you')));
-      fieldsBox.append(row(t('본인 포함 총', 'Guests'), box, t('아기는 따로 자리가 필요할 때만 함께 세어 주세요', 'Count babies only if they need their own seat')));
+      fieldsBox.append(row(t('본인 포함 총', 'Guests'), box, t(COUNT_HELP, COUNT_HELP_EN)[form.attend]));
     }
   }
 
