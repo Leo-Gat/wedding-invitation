@@ -63,7 +63,6 @@ and celebrate with us.`,
   'groom.side': 'Groom’s side',
   'donation.title': 'Sharing the Joy',
   'donation.intro': `To mark our wedding, we will donate part
-of your wedding gifts to the two organizations below.
-Tap a logo to read why we chose it.`,
+of your wedding gifts to the two organizations below.`,
   'account.note': 'The venue is unable to accept flower wreaths, so we kindly ask you not to send them. Your warm wishes are more than enough.',
 };

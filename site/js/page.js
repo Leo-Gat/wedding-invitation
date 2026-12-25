@@ -108,30 +108,45 @@ function labelPhotos() {
   buttons.forEach((b, i) => b.setAttribute('aria-label', t(`사진 ${i + 1} / ${buttons.length} 크게 보기`, `Enlarge photo ${i + 1} of ${buttons.length}`)));
 }
 
-// 후원할 곳: 로고를 누르면 그 아래에 고른 이유와 링크가 펼쳐진다. 한 번에 한 곳만 열리고, 다시 누르면 닫힌다.
-let openDonation = null; // 말을 바꿔도 열어 둔 곳이 그대로 있게 기억한다
+// 후원할 곳: 로고를 누르면 고른 이유와 홈페이지 링크가 팝업으로 뜬다.
+let openDonation = null; // 팝업이 열린 채 말을 바꿔도 그대로 이어지게 기억한다
 function renderDonations(config) {
-  const logos = el('div', { class: 'donation-logos' });
-  const items = config.donations.map((d, i) => {
-    const btn = el('button', { class: 'donation-logo', type: 'button', 'aria-controls': `donation-${i}` });
+  const box = document.getElementById('donation-popup');
+  const fill = () => {
+    const d = config.donations[openDonation];
+    box.querySelector('.donation-circle img').src = d.logo;
+    box.querySelector('.donation-popup-name').textContent = d.name;
+    box.querySelector('.donation-reason').textContent = d.reason;
+    const link = box.querySelector('.donation-link');
+    link.href = d.url;
+    link.textContent = t('홈페이지 보기', 'Visit website');
+  };
+  const close = () => {
+    const i = openDonation;
+    openDonation = null;
+    box.hidden = true;
+    document.body.style.overflow = '';
+    document.querySelectorAll('.donation-logo')[i]?.focus({ preventScroll: true });
+  };
+  document.getElementById('donations').replaceChildren(...config.donations.map((d, i) => {
+    const btn = el('button', { class: 'donation-logo', type: 'button', 'aria-haspopup': 'dialog' });
     const circle = el('span', { class: 'donation-circle' });
     circle.append(el('img', { src: d.logo, alt: '' }));
     btn.append(circle, el('span', { class: 'donation-name' }, d.name));
-    const panel = el('div', { class: 'donation-panel', id: `donation-${i}` });
-    panel.append(
-      el('p', { class: 'donation-reason' }, d.reason),
-      el('a', { class: 'donation-link', href: d.url, target: '_blank', rel: 'noopener' }, t(`${d.name} 홈페이지`, 'Visit website')),
-    );
-    btn.addEventListener('click', () => { openDonation = openDonation === i ? null : i; show(); });
-    logos.append(btn);
-    return { btn, panel };
-  });
-  const show = () => items.forEach(({ btn, panel }, i) => {
-    btn.setAttribute('aria-expanded', String(i === openDonation));
-    panel.hidden = i !== openDonation;
-  });
-  show();
-  document.getElementById('donations').replaceChildren(logos, ...items.map((x) => x.panel));
+    btn.addEventListener('click', () => {
+      openDonation = i;
+      fill();
+      box.hidden = false;
+      document.body.style.overflow = 'hidden';
+      box.querySelector('.donation-close').focus({ preventScroll: true });
+    });
+    return btn;
+  }));
+  // 말을 바꿀 때마다 다시 불리므로, 겹쳐 쌓이지 않게 on…으로 단다
+  box.querySelector('.donation-close').onclick = close;
+  box.onclick = (e) => { if (e.target === box) close(); };
+  box.onkeydown = (e) => { if (e.key === 'Escape') close(); };
+  if (openDonation != null) fill();
 }
 
 function renderGallery(config) {
