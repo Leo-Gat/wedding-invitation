@@ -296,7 +296,8 @@ html[lang='en'] .names:not(.names-en), html:not([lang='en']) .names-en { display
 /* 영어 화면: 낱말이 길어 칸 너비와 글자 사이만 조금 고친다 */
 html[lang='en'] .greeting .body, html[lang='en'] .program-intro { letter-spacing: 0; }
 html[lang='en'] .program-info div { grid-template-columns: 52px 1fr; }
-html[lang='en'] .dday { font-size: 46px; }
+/* 영어 디데이는 글자가 작아, 획을 깎으면 가는 선이 사라진다. 깎지 않고 더 진한 갈색으로 쓴다 */
+html[lang='en'] .section .dday { font-size: min(54px, 14vw); color: var(--accent-dark); -webkit-text-stroke: 0; }
 html[lang='en'] .venue-address { font-size: 14px; }
 html[lang='en'] .program-en { display: none; } /* 제목과 같은 말이 두 번 나오지 않게 */
 html[lang='en'] .program-title { margin-bottom: 22px; }
