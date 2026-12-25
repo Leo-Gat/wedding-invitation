@@ -325,7 +325,7 @@ html[lang='en'] .program-en { display: none; } /* 제목과 같은 말이 두 �
 html[lang='en'] .program-title { margin-bottom: 22px; }
 html[lang='en'] .rsvp-row { grid-template-columns: 76px 1fr; }
 html[lang='en'] .rsvp-toggle { flex-wrap: wrap; }
-html[lang='en'] .rsvp-toggle button { flex: 1 1 auto; padding-left: 6px; padding-right: 6px; font-size: 15px; }
+html[lang='en'] .rsvp-toggle button { flex: 1 1 auto; padding-left: 4px; padding-right: 4px; font-size: 15px; }
 
 /* ── 움직임 ──
    휴대폰에서 '동작 줄이기'를 켠 분께는 아무것도 움직이지 않는다. */
