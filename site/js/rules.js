@@ -54,9 +54,7 @@ export function daysUntil(targetIso, nowMs) {
 }
 
 // 달력 아래 손글씨 디데이. 예식이 지나면 아무것도 쓰지 않는다.
-export function ddayLabel(left, lang = 'ko') {
-  if (lang === 'en' && left > 0) return left === 1 ? '1 day to go' : `${left} days to go`;
-  if (lang === 'en') return left === 0 ? 'Today' : '';
+export function ddayLabel(left) {
   if (left > 0) return `D-${left}`;
   return left === 0 ? 'D-Day' : '';
 }

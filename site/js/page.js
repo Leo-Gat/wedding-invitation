@@ -1,6 +1,6 @@
 // 본문 그리기. 하객이 쓴 글이 아니어도 값은 모두 textContent로 넣는다.
 import { renderKakaoMap } from './kakao-map.js';
-import { t, getLang } from './i18n.js';
+import { t } from './i18n.js';
 import { daysUntil, ddayLabel, monthGrid } from './rules.js';
 
 const pick = (obj, path) => path.split('.').reduce((o, k) => (o == null ? o : o[k]), obj);
@@ -41,7 +41,7 @@ function renderCalendar(config) {
 
   // 달력 아래 손글씨로 D-128처럼. 예식이 지나면 숨긴다.
   const dday = document.getElementById('dday');
-  dday.textContent = ddayLabel(daysUntil(config.eventDate, Date.now()), getLang());
+  dday.textContent = ddayLabel(daysUntil(config.eventDate, Date.now()));
   dday.hidden = !dday.textContent;
 }
 

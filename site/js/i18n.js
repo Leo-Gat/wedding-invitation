@@ -5,7 +5,6 @@ import { EN } from '../en.js';
 let lang = 'ko';
 const listeners = [];
 
-export const getLang = () => lang;
 export const t = (ko, en) => (lang === 'en' ? en : ko);
 export const onLangChange = (fn) => listeners.push(fn);
 

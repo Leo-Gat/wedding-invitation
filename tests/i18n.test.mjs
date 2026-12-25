@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { EN } from '../site/en.js';
 import { CONFIG } from '../site/config.js';
 import { firstLang, mergeConfig } from '../site/js/i18n.js';
-import { ATTEND_LABEL, ATTEND_LABEL_EN, reasonMessage, reasonMessageEn, ddayLabel } from '../site/js/rules.js';
+import { ATTEND_LABEL, ATTEND_LABEL_EN, reasonMessage, reasonMessageEn } from '../site/js/rules.js';
 
 const HANGUL = /[가-힣]/;
 const html = readFileSync(new URL('../site/index.html', import.meta.url), 'utf8');
@@ -55,8 +55,4 @@ test('영어 규칙 문구: 한국어와 같은 경우를 모두 다루고 한�
       }
     }
   }
-  assert.equal(ddayLabel(121, 'en'), '121 days to go');
-  assert.equal(ddayLabel(1, 'en'), '1 day to go');
-  assert.equal(ddayLabel(0, 'en'), 'Today');
-  assert.equal(ddayLabel(-1, 'en'), '');
 });
