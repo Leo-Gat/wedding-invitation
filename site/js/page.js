@@ -108,6 +108,32 @@ function labelPhotos() {
   buttons.forEach((b, i) => b.setAttribute('aria-label', t(`사진 ${i + 1} / ${buttons.length} 크게 보기`, `Enlarge photo ${i + 1} of ${buttons.length}`)));
 }
 
+// 후원할 곳: 로고를 누르면 그 아래에 고른 이유와 링크가 펼쳐진다. 한 번에 한 곳만 열리고, 다시 누르면 닫힌다.
+let openDonation = null; // 말을 바꿔도 열어 둔 곳이 그대로 있게 기억한다
+function renderDonations(config) {
+  const logos = el('div', { class: 'donation-logos' });
+  const items = config.donations.map((d, i) => {
+    const btn = el('button', { class: 'donation-logo', type: 'button', 'aria-controls': `donation-${i}` });
+    const circle = el('span', { class: 'donation-circle' });
+    circle.append(el('img', { src: d.logo, alt: '' }));
+    btn.append(circle, el('span', { class: 'donation-name' }, d.name));
+    const panel = el('div', { class: 'donation-panel', id: `donation-${i}` });
+    panel.append(
+      el('p', { class: 'donation-reason' }, d.reason),
+      el('a', { class: 'donation-link', href: d.url, target: '_blank', rel: 'noopener' }, t(`${d.name} 홈페이지`, 'Visit website')),
+    );
+    btn.addEventListener('click', () => { openDonation = openDonation === i ? null : i; show(); });
+    logos.append(btn);
+    return { btn, panel };
+  });
+  const show = () => items.forEach(({ btn, panel }, i) => {
+    btn.setAttribute('aria-expanded', String(i === openDonation));
+    panel.hidden = i !== openDonation;
+  });
+  show();
+  document.getElementById('donations').replaceChildren(logos, ...items.map((x) => x.panel));
+}
+
 function renderGallery(config) {
   const photos = config.photos.gallery;
   const slider = document.getElementById('gallery');
@@ -244,5 +270,6 @@ export function renderText(config) {
   renderParents(config.bride, 'bride-parents');
   renderAccounts(config.groom, 'accounts-groom');
   renderAccounts(config.bride, 'accounts-bride');
+  renderDonations(config);
   labelPhotos();
 }
