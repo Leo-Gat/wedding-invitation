@@ -152,7 +152,9 @@ export function initPopup(api, initialStatus, key) {
     if (fields.includes('count')) {
       const box = el('div', { class: 'rsvp-count' });
       box.append(textInput('count', { type: 'text', inputmode: 'numeric', maxlength: '2', 'aria-label': t('본인 포함 총 인원', 'Total guests including you') }), el('span', {}, t('명', 'incl. you')));
-      fieldsBox.append(row(t('본인 포함 총', 'Guests'), box, t('아기는 따로 자리가 필요할 때만 함께 세어 주세요', 'Count babies only if they need their own seat')));
+      // 좌석을 미리 헤아려야 하는 공연에만 아기 안내를 붙인다.
+      const help = form.attend === 'performance' ? t('아기는 따로 자리가 필요할 때만 함께 세어 주세요', 'Count babies only if they need their own seat') : null;
+      fieldsBox.append(row(t('본인 포함 총', 'Guests'), box, help));
     }
   }
 
