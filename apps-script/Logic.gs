@@ -3,7 +3,7 @@
 
 var CAP = 120; // 공연 정원(본인 포함 인원의 합, 신랑신부 제외)
 var DEADLINE_MS = Date.parse('2027-02-24T23:59:59+09:00'); // 1차 회신 마감
-var ENTRY_TIMES = ['16:00', '16:20', '16:30', '16:40', '17:00']; // 전시 입장 시각(16:30은 선택지를 20분 단위로 바꾸기 전에 받은 회신용)
+var ENTRY_TIMES = ['16:00', '16:20', '16:40', '17:00']; // 전시 입장 시각
 var ATTENDS = ['performance', 'exhibition', 'absent'];
 var SIDES = ['groom', 'bride'];
 

@@ -42,7 +42,7 @@ function req(attend, extra = {}) {
     count: 2,
     meal: true,
     mealCount: 2,
-    entryTime: attend === 'exhibition' ? '16:30' : '',
+    entryTime: attend === 'exhibition' ? '16:20' : '',
     ...extra,
   };
 }
@@ -53,7 +53,7 @@ function filled(n) {
 
 test('상수: 정원 120, 입장 시각 세 가지', () => {
   assert.equal(L.CAP, 120);
-  assert.deepEqual(plain(L.ENTRY_TIMES), ['16:00', '16:20', '16:30', '16:40', '17:00']);
+  assert.deepEqual(plain(L.ENTRY_TIMES), ['16:00', '16:20', '16:40', '17:00']);
 });
 
 test('마감 경계: 24일 23:59:59 KST는 아직, 25일 0시 KST는 지남', () => {
@@ -162,7 +162,7 @@ test('decideRsvp: 형식이 틀리면 invalid가 먼저', () => {
 test('summarize: 공연·전시 시간대·불참과 남은 자리', () => {
   const rows = [
     row('AAAAAAAA', 'performance', 2),
-    row('BBBBBBBB', 'exhibition', 3, { entryTime: '16:30', mealCount: 1 }),
+    row('BBBBBBBB', 'exhibition', 3, { entryTime: '16:20', mealCount: 1 }),
     row('CCCCCCCC', 'absent'),
     row('DDDDDDDD', 'exhibition', 2, { entryTime: '17:00', meal: false, mealCount: 0 }),
   ];
@@ -170,8 +170,7 @@ test('summarize: 공연·전시 시간대·불참과 남은 자리', () => {
     performance: { people: 2, meals: 2 },
     exhibition: {
       '16:00': { people: 0, meals: 0 },
-      '16:20': { people: 0, meals: 0 },
-      '16:30': { people: 3, meals: 1 },
+      '16:20': { people: 3, meals: 1 },
       '16:40': { people: 0, meals: 0 },
       '17:00': { people: 2, meals: 0 },
     },

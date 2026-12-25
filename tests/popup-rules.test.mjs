@@ -59,4 +59,5 @@ test('해외 전화번호: +는 00으로 바꿔 서버가 받는 모양으로 �
 test('화면의 입장 시각은 모두 서버가 받는 시각이다', () => {
   const server = loadGs('apps-script/Logic.gs').ENTRY_TIMES;
   for (const time of ENTRY_TIMES) assert.ok(server.includes(time), time);
+  assert.equal(server.length, ENTRY_TIMES.length);
 });

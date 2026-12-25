@@ -150,10 +150,10 @@ test('알 수 없는 요청과 깨진 본문은 invalid', () => {
 
 test('시트 자동 변환: 입장 시각이 시간 값으로 바뀌지 않고 집계에 잡힘', () => {
   const { post, sheet } = boot();
-  post(rsvp({ attend: 'exhibition', entryTime: '16:30', count: 2, meal: true, mealCount: 2 }));
-  post(rsvp({ attend: 'exhibition', entryTime: '16:30', count: 1, meal: false, mealCount: 0 }));
-  assert.equal(sheet('회신').rows[1][8], '16:30');
-  assert.deepEqual(sheet('집계').rows.find((x) => x[0] === '전시 16:30'), ['전시 16:30', 3, 2]);
+  post(rsvp({ attend: 'exhibition', entryTime: '16:20', count: 2, meal: true, mealCount: 2 }));
+  post(rsvp({ attend: 'exhibition', entryTime: '16:20', count: 1, meal: false, mealCount: 0 }));
+  assert.equal(sheet('회신').rows[1][8], '16:20');
+  assert.deepEqual(sheet('집계').rows.find((x) => x[0] === '전시 16:20'), ['전시 16:20', 3, 2]);
 });
 
 test('시트 자동 변환: 손으로 넣은 시간 값(Date) 입장 시각도 센다', () => {
