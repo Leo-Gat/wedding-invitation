@@ -205,7 +205,7 @@ html:not([lang='en']) .entry-box .entry-sub { white-space: nowrap; letter-spacin
   flex: none; border: 0; background: var(--bg); border-radius: 8px; padding: 6px 12px; font-size: 14px;
 }
 
-.fine-note { margin: 18px 0 0; font-size: 14px; color: var(--text-soft); line-height: 1.7; }
+.fine-note { white-space: pre-line; margin: 18px 0 0; font-size: 14px; color: var(--text-soft); line-height: 1.7; }
 
 /* 후원할 곳 */
 .donation-intro { text-wrap: balance; margin: 0 0 28px; font-size: 14px; color: var(--text-soft); line-height: 1.75; white-space: pre-line; }
