@@ -156,7 +156,7 @@ html[lang='en'] .names:not(.names-en), html:not([lang='en']) .names-en { display
 .entry-box p + p { margin-top: 6px; }
 .entry-box .entry-title { font-weight: 700; color: var(--accent-dark); margin-bottom: 10px; }
 .entry-box .entry-sub { font-size: 14px; color: var(--text-soft); margin-top: 10px; }
-html:not([lang='en']) .entry-box .entry-sub { white-space: nowrap; letter-spacing: -0.04em; font-size: min(14px, 3.2vw); margin-right: -4px; } /* 한 줄에 다 들어가게, 좁은 폰에서는 글씨를 줄인다 */
+html:not([lang='en']) .entry-box .entry-sub { white-space: nowrap; letter-spacing: -0.04em; font-size: min(15px, (100vw - 60px) / 24); margin-right: -4px; } /* 한 줄에 다 들어가는 만큼 크게(글 너비가 글씨 크기의 약 23.7배, 양옆 여백 60px) */
 .transit { list-style: none; margin: 26px 0 0; padding: 0; display: grid; gap: 18px; text-align: left; font-size: 16px; }
 .transit li { display: grid; grid-template-columns: 22px 1fr; gap: 10px; align-items: start; }
 .transit svg { margin-top: 3px; color: var(--accent-dark); }
