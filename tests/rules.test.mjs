@@ -2,9 +2,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ATTEND_LABEL, choicesFor, fieldsFor, toPayload, daysUntil, ddayLabel, monthGrid, reasonMessage } from '../site/js/rules.js';
 
-test('choicesFor: 1차·열림만 세 갈래', () => {
+test('choicesFor: 1차는 정원이 차도 세 갈래(공연은 버튼만 닫힘)', () => {
   assert.deepEqual(choicesFor({ wave: 1, performanceOpen: true }), ['performance', 'exhibition', 'absent']);
-  assert.deepEqual(choicesFor({ wave: 1, performanceOpen: false }), ['exhibition', 'absent']);
+  assert.deepEqual(choicesFor({ wave: 1, performanceOpen: false }), ['performance', 'exhibition', 'absent']);
   assert.deepEqual(choicesFor({ wave: 2, performanceOpen: true }), ['exhibition', 'absent']);
   assert.deepEqual(choicesFor({ wave: 2, performanceOpen: false }), ['exhibition', 'absent']);
 });
@@ -54,15 +54,14 @@ test('monthGrid: 2027년 4월은 목요일에 시작', () => {
 });
 
 test('reasonMessage: 2차에는 "마감"이 나오지 않음', () => {
-  for (const r of ['full', 'closed', 'network', 'invalid', 'unknown']) {
+  for (const r of ['full', 'network', 'invalid', 'unknown']) {
     assert.ok(!reasonMessage(r, 2).includes('마감'), r);
     assert.ok(!reasonMessage(r, 2, 'attend').includes('마감'), r);
   }
 });
 
-test('reasonMessage: 1차 정원·기간 안내와 칸별 문구', () => {
+test('reasonMessage: 1차 정원 안내와 칸별 문구', () => {
   assert.equal(reasonMessage('full', 1), '공연 자리가 모두 찼어요. 결혼전시로 함께해 주시겠어요?');
-  assert.match(reasonMessage('closed', 1), /2월 24일/);
   assert.equal(reasonMessage('network', 1), '연결이 잠시 불안해요. 다시 보내 주세요.');
   assert.match(reasonMessage('invalid', 1, 'mealCount'), /식사 인원/);
   assert.match(reasonMessage('invalid', 1, 'name'), /성함/);
@@ -71,10 +70,10 @@ test('reasonMessage: 1차 정원·기간 안내와 칸별 문구', () => {
 
 test('reasonMessage: 이미 공연 자리가 있는 손님에게는 자리가 그대로라고 알림', () => {
   const prev = { attend: 'performance', count: 3 };
-  for (const r of ['full', 'closed']) {
-    const m = reasonMessage(r, 1, undefined, prev);
-    assert.equal(m, '지금 공연 인원 3명은 그대로예요. 더 늘릴 자리는 없어요.');
+  for (const left of [undefined, 0, 3]) {
+    assert.equal(reasonMessage('full', 1, undefined, prev, left), '지금 공연 인원 3명은 그대로예요. 더 늘릴 자리는 없어요.');
   }
+  assert.match(reasonMessage('full', 1, undefined, prev, 5), /5명까지/);
   assert.match(reasonMessage('full', 1, undefined, { attend: 'exhibition', count: 2 }), /결혼전시로/);
 });
 
@@ -83,4 +82,10 @@ test('ddayLabel: 남은 날은 D-숫자, 당일은 D-Day, 지나면 빈칸', () 
   assert.equal(ddayLabel(1), 'D-1');
   assert.equal(ddayLabel(0), 'D-Day');
   assert.equal(ddayLabel(-1), '');
+});
+
+test('reasonMessage: 전시 시각이 찼거나 자리가 모자랄 때', () => {
+  assert.match(reasonMessage('full', 2, 'entryTime', null, 0), /모두 찼어요/);
+  assert.match(reasonMessage('full', 2, 'entryTime', null, 2), /2명까지만/);
+  assert.match(reasonMessage('full', 1, undefined, null, 1), /1명까지/);
 });

@@ -15,7 +15,7 @@ export const CONFIG = {
     mother: '김려일',
     relation: '아들',
     accounts: [
-      { label: '신랑 김의신', bank: '[채울 것: 은행]', number: '[채울 것: 계좌번호]' },
+      { label: '신랑 김의신', bank: '국민은행', number: '076902 04 151246' },
     ],
   },
   bride: {
@@ -24,7 +24,7 @@ export const CONFIG = {
     mother: '이미경',
     relation: '딸',
     accounts: [
-      { label: '신부 이현민', bank: '[채울 것: 은행]', number: '[채울 것: 계좌번호]' },
+      { label: '신부 이현민', bank: '국민은행', number: '655202 01 394078' },
     ],
   },
 
@@ -47,13 +47,13 @@ export const CONFIG = {
       name: '홀트아동복지회',
       logo: 'img/logo-holt.png',
       url: 'https://love.holt.or.kr/',
-      reason: '모든 아이가 따뜻한 품에서 자라기를 바랍니다.\n새로운 가정을 시작하는 날, 가정의 온기가 필요한\n아이들과 기쁨을 나누고 싶었습니다.',
+      reason: '축하의 마음을 나누는 뜻으로, 도움이 필요한 아동과 한부모가정의 돌봄·자립을 지원하는 홀트아동복지회에 기부하려 합니다.',
     },
     {
       name: '동물권행동 카라',
       logo: 'img/logo-kara.svg',
       url: 'https://www.ekara.org/',
-      reason: '말로 아픔을 전하지 못하는 동물들의 삶도\n소중히 여기는 가정을 꾸리고 싶습니다.\n그 마음을 담아 작은 힘을 보태려 합니다.',
+      reason: '축하의 마음을 나누는 뜻으로, 동물 보호와 권리 증진을 위해 활동하는 동물권행동 카라에 기부하려 합니다.',
     },
   ],
 
@@ -73,14 +73,14 @@ export const CONFIG = {
       father: 'Sangman Kim',
       mother: 'Ryeoil Kim',
       relation: 'Son',
-      accounts: [{ label: 'Groom, Euishin Kim', bank: '[채울 것: 은행 영어 이름]' }],
+      accounts: [{ label: 'Groom, Euishin Kim', bank: 'KB Kookmin Bank' }],
     },
     bride: {
       name: 'Hyunmin Lee',
       father: 'Seongchan Lee',
       mother: 'Mikyung Lee',
       relation: 'Daughter',
-      accounts: [{ label: 'Bride, Hyunmin Lee', bank: '[채울 것: 은행 영어 이름]' }],
+      accounts: [{ label: 'Bride, Hyunmin Lee', bank: 'KB Kookmin Bank' }],
     },
     venue: {
       name: 'Seoul Eoullim Plaza',
@@ -89,17 +89,16 @@ export const CONFIG = {
     donations: [
       {
         name: 'Holt Children’s Services',
-        reason: 'We hope every child can grow up in loving arms.\nOn the day we begin a family of our own, we wanted to share our joy with children who need the warmth of a home.',
+        reason: 'To share the joy of our wedding, we plan to donate to Holt Children’s Services, which supports the care and independence of children in need and single-parent families.',
       },
       {
         name: 'KARA Animal Rights',
-        reason: 'We want to build a home that also cherishes the lives of animals, who cannot put their pain into words.\nWith that in mind, we would like to lend a small hand.',
+        reason: 'To share the joy of our wedding, we plan to donate to KARA, which works to protect animals and advance their rights.',
       },
     ],
     greeting: [
-      'Two people who have long listened',
-      'to each other’s stories',
-      'are now beginning one of their own.',
+      'After years of sharing each other’s stories,',
+      'we are now writing our own.',
       'It would be our greatest joy',
       'to have you open the first chapter with us.',
     ].join('\n'),

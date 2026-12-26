@@ -1,15 +1,15 @@
-// 참석 팝업. 하객이 쓴 값은 모두 textContent·value로만 다룬다.
-import { ENTRY_TIMES, ATTEND_LABEL, ATTEND_LABEL_EN, popupChoices, fieldsFor, toPayload, reasonMessage, reasonMessageEn, missingField, startForm } from './rules.js';
+// 참석 팝업. 저절로 뜨지 않고 아래 '참석 여부 등록' 버튼을 눌러야만 열린다. 하객이 쓴 값은 모두 textContent·value로만 다룬다.
+import { ENTRY_TIMES, ATTEND_LABEL, ATTEND_LABEL_EN, choicesFor, performanceClosed, closedTimes, heldSeats, fieldsFor, toPayload, reasonMessage, reasonMessageEn, missingField, startForm } from './rules.js';
 import { t, onLangChange } from './i18n.js';
 
 const SUB_LABEL = {
   performance: '오후 2시 B동 1층 로비를 통해 입장',
-  exhibition: '오후 4시 ~ 6시 · B동 3층 대회의실',
+  exhibition: '오후 4시 ~ 6시 · B동 1층 공연장 로비',
 };
 
 const SUB_LABEL_EN = {
   performance: '2:00 PM. Enter through the 1F lobby of Building B',
-  exhibition: '4:00 – 6:00 PM. Main Conference Room, Building B, 3F',
+  exhibition: '4:00 – 6:00 PM. Building B, 1F — Theater lobby',
 };
 
 const submitLabel = () => t('참석 여부 보내기', 'Send RSVP');
@@ -35,10 +35,12 @@ function respondentId() {
   return id;
 }
 
-// 팝업 제목 아래 안내 (12/17 의신 문구). 1차는 공연 회신을 받는 동안만, 그 밖에는 2차 문구.
-const SUB_WAVE1 = '두 사람의 첫 장에 소중한 자리를 미리 마련해 두려 합니다.\n2월 24일까지 참석 여부를 전해 주세요.';
+// 팝업 제목 아래 안내 (12/17 의신 문구). 1차는 공연 자리가 남아 있는 동안만, 그 밖에는 2차 문구.
+const PERFORMANCE_FULL = '결혼공연이 모두 마감되었습니다.';
+const PERFORMANCE_FULL_EN = 'The performance is fully booked.';
+const SUB_WAVE1 = '두 사람의 첫 장에 소중한 자리를 미리 마련해 두려 합니다.';
 const SUB_WAVE2 = '편하신 시간에 오셔서 저희의 시간을 함께 거닐어 주세요.\n오시는 시간을 미리 남겨 주시면 기쁘게 맞이하겠습니다.';
-const SUB_WAVE1_EN = 'We would love to save a special place for you.\nPlease let us know by February 24.';
+const SUB_WAVE1_EN = 'We would love to save a special place for you.';
 const SUB_WAVE2_EN = 'Come at a time that suits you and share the day with us.\nLet us know when to expect you.';
 
 export function initPopup(api, initialStatus, key) {
@@ -94,11 +96,12 @@ export function initPopup(api, initialStatus, key) {
     labelFrame();
   });
 
-  // 작은 부품
-  function toggleGroup(name, options, current, onPick) {
+  // 작은 부품. closed에 든 값은 정원이 차서 눌리지 않는다.
+  function toggleGroup(name, options, current, onPick, closed = []) {
     const g = el('div', { class: 'rsvp-toggle', role: 'radiogroup', 'aria-label': name });
     for (const [value, label] of options) {
       const b = el('button', { type: 'button', role: 'radio', 'aria-checked': String(current === value) }, label);
+      b.disabled = closed.includes(value);
       if (current === value) b.classList.add('on');
       b.addEventListener('click', () => onPick(value));
       g.append(b);
@@ -123,8 +126,11 @@ export function initPopup(api, initialStatus, key) {
 
   // 그리기: 측 → 참석 → (입장 시각) → 성함 → 전화번호 → 식사 → 인원
   function render() {
-    const choices = popupChoices(status, saved?.attend);
-    if (form.attend && !choices.includes(form.attend)) form.attend = null;
+    const choices = choicesFor(status);
+    const noPerformance = performanceClosed(status, saved);
+    const fullTimes = closedTimes(status, saved);
+    if (form.attend && (!choices.includes(form.attend) || (noPerformance && form.attend === 'performance'))) form.attend = null;
+    if (fullTimes.includes(form.entryTime)) form.entryTime = null;
     sub.textContent = status.wave === 1 && status.performanceOpen ? t(SUB_WAVE1, SUB_WAVE1_EN) : t(SUB_WAVE2, SUB_WAVE2_EN);
 
     fieldsBox.replaceChildren();
@@ -132,29 +138,35 @@ export function initPopup(api, initialStatus, key) {
     side.classList.add('rsvp-side');
     fieldsBox.append(side);
 
-    const attend = toggleGroup(t('참석', 'Attending'), choices.map((c) => [c, t(ATTEND_LABEL, ATTEND_LABEL_EN)[c]]), form.attend, (v) => { form.attend = v; setMessage(() => ''); render(); });
-    fieldsBox.append(row(t('참석', 'Attending'), attend, t(SUB_LABEL, SUB_LABEL_EN)[form.attend]));
+    const attend = toggleGroup(t('참석', 'Attending'), choices.map((c) => [c, t(ATTEND_LABEL, ATTEND_LABEL_EN)[c]]), form.attend, (v) => { form.attend = v; setMessage(() => ''); render(); }, noPerformance ? ['performance'] : []);
+    const attendRow = row(t('참석', 'Attending'), attend, t(SUB_LABEL, SUB_LABEL_EN)[form.attend]);
+    if (noPerformance) attendRow.append(el('p', { class: 'rsvp-help' }, t(PERFORMANCE_FULL, PERFORMANCE_FULL_EN)));
+    fieldsBox.append(attendRow);
 
     submit.hidden = !form.attend;
     if (!form.attend) return;
     const fields = fieldsFor(form.attend);
 
     if (fields.includes('entryTime')) {
-      fieldsBox.append(row(t('입장 시각', 'Arrival'), toggleGroup(t('입장 시각', 'Arrival time'), ENTRY_TIMES.map((v) => [v, `${Number(v.slice(0, 2)) - 12}${v.slice(2)}`]), form.entryTime, (v) => { form.entryTime = v; render(); }), t('식사는 6시까지예요. 5시까지 와 주시면 여유로워요', 'The meal is served until 6 PM, so arriving by 5 PM is best')));
+      fieldsBox.append(row(t('입장 시각', 'Arrival'), toggleGroup(t('입장 시각', 'Arrival time'), ENTRY_TIMES.map((v) => [v, `${Number(v.slice(0, 2)) - 12}${v.slice(2)}`]), form.entryTime, (v) => { form.entryTime = v; render(); }, fullTimes), t('식사는 6시까지입니다. 여유롭게 와 주시면 감사하겠습니다.', 'The meal is served until 6 PM. Please come with plenty of time to enjoy it.')));
     }
     fieldsBox.append(row(t('성함', 'Name'), textInput('name', { type: 'text', maxlength: '30', autocomplete: 'off' })));
     if (fields.includes('phone')) {
       fieldsBox.append(row(t('전화번호', 'Phone'), textInput('phone', { type: 'tel', inputmode: 'tel', maxlength: '24', autocomplete: 'tel', placeholder: t('선택', 'Optional') })));
     }
     if (fields.includes('meal')) {
-      fieldsBox.append(row(t('식사', 'Meal'), toggleGroup(t('식사', 'Meal'), [[true, t('예정', 'Yes')], [false, t('미예정', 'No')]], form.meal, (v) => { form.meal = v; render(); })));
-    }
-    if (fields.includes('count')) {
-      const box = el('div', { class: 'rsvp-count' });
-      box.append(textInput('count', { type: 'text', inputmode: 'numeric', maxlength: '2', 'aria-label': t('본인 포함 총 인원', 'Total guests including you') }), el('span', {}, t('명', 'incl. you')));
+      const meal = row(t('식사', 'Meal'), toggleGroup(t('식사', 'Meal'), [[true, t('예정', 'Yes')], [false, t('미예정', 'No')]], form.meal, (v) => { form.meal = v; render(); }));
+      // 인원은 식사에 딸린 정보처럼 식사 버튼 바로 아래에 작게 적는다. 정원도 이 숫자로 세므로 '미예정'이어도 묻는다.
+      const count = el('div', { class: 'rsvp-count' });
+      count.append(
+        el('span', {}, t('본인 포함 총', 'Total guests, including you')),
+        textInput('count', { type: 'text', inputmode: 'numeric', maxlength: '2', 'aria-label': t('본인 포함 총 인원', 'Total guests including you') }),
+        el('span', {}, t('명', '')),
+      );
+      meal.append(count);
       // 좌석을 미리 헤아려야 하는 공연에만 아기 안내를 붙인다.
-      const help = form.attend === 'performance' ? t('아기는 따로 자리가 필요할 때만 함께 세어 주세요', 'Count babies only if they need their own seat') : null;
-      fieldsBox.append(row(t('본인 포함 총', 'Guests'), box, help));
+      if (form.attend === 'performance') meal.append(el('p', { class: 'rsvp-help' }, t('아기는 따로 자리가 필요할 때만 함께 세어 주세요', 'Count babies only if they need their own seat')));
+      fieldsBox.append(meal);
     }
   }
 
@@ -164,19 +176,16 @@ export function initPopup(api, initialStatus, key) {
     status = s;
     if (!overlay.hidden) render();
   }
-  function open(refresh = true) {
+  function open() {
     setMessage(() => '');
     render();
     overlay.hidden = false;
     scroll.scrollTop = 0;
     document.body.style.overflow = 'hidden';
     // 그사이 공연 자리가 찼을 수 있어 상태를 다시 받아 온다.
-    if (refresh) api.status(key).then(update);
+    api.status(key).then(update);
   }
-  let markClosed;
-  const closed = new Promise((resolve) => { markClosed = resolve; }); // 팝업이 화면에서 처음 비켜난 때
   function hide() {
-    markClosed();
     overlay.hidden = true;
     document.body.style.overflow = '';
   }
@@ -184,12 +193,12 @@ export function initPopup(api, initialStatus, key) {
   close.addEventListener('click', hide);
   overlay.addEventListener('click', (e) => { if (e.target === overlay) hide(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !overlay.hidden) hide(); });
-  fab.addEventListener('click', () => open());
+  fab.addEventListener('click', open);
 
   // 그때의 차수·지난 회신을 붙잡아 두고, 말만 나중에 고른다.
-  function sayReason(reason, field, previous) {
+  function sayReason(reason, field, previous, left) {
     const wave = status.wave;
-    setMessage(() => t(reasonMessage, reasonMessageEn)(reason, wave, field, previous));
+    setMessage(() => t(reasonMessage, reasonMessageEn)(reason, wave, field, previous, left));
   }
 
   submit.addEventListener('click', async () => {
@@ -215,21 +224,17 @@ export function initPopup(api, initialStatus, key) {
       setTimeout(hide, 1500);
       return;
     }
-    if (res.reason === 'full' || res.reason === 'closed') {
-      status = { ...status, performanceOpen: false };
-      if (saved?.attend === 'performance') {
-        // 이미 잡아 둔 공연 자리는 그대로다. 인원만 지난번 값으로 돌려 둔다.
-        form.attend = 'performance';
-        form.count = saved.count;
-      } else {
-        form.attend = null;
-      }
+    // left: 이 손님이 쓸 수 있는 남은 자리. 남아 있으면 적은 것을 그대로 두고 인원만 고치게 한다.
+    if (res.reason === 'full' && res.field === 'entryTime') {
+      if (!res.left) status = { ...status, fullTimes: [...(status.fullTimes ?? []), form.entryTime] };
+      render();
+    } else if (res.reason === 'full' && !(res.left > heldSeats(saved))) {
+      if (!res.left) status = { ...status, performanceOpen: false };
+      if (saved?.attend === 'performance') form.count = saved.count; // 이미 잡아 둔 자리는 그대로다
       render();
     }
-    sayReason(res.reason, res.field, saved);
+    sayReason(res.reason, res.field, saved, res.left);
   });
 
-  if (!saved) open(false);
-  else markClosed();
-  return { update, closed };
+  return { update };
 }

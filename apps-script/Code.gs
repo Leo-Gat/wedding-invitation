@@ -141,8 +141,8 @@ function readGuestbookRows_() {
 function doGet(e) {
   var p = (e && e.parameter) || {};
   if (p.action === 'status') {
-    var st = publicStatus(readRsvpRows_(), waveOf_(p.k), now_());
-    return json_({ ok: true, wave: st.wave, performanceOpen: st.performanceOpen });
+    var st = publicStatus(readRsvpRows_(), waveOf_(p.k));
+    return json_({ ok: true, wave: st.wave, performanceOpen: st.performanceOpen, fullTimes: st.fullTimes });
   }
   if (p.action === 'guestbook') {
     return json_({ ok: true, entries: publicGuestbook(readGuestbookRows_()) });
@@ -177,7 +177,7 @@ function handleRsvp_(body) {
   try {
     var nowMs = now_();
     var rows = readRsvpRows_();
-    var decision = decideRsvp(rows, req, nowMs, CAP);
+    var decision = decideRsvp(rows, req);
     if (!decision.ok) return decision;
     var clean = normalizeRsvp(req);
     appendRsvp_(clean, nowMs);

@@ -92,7 +92,9 @@ function renderAccounts(side, id) {
   for (const a of side.accounts) {
     const row = el('div', { class: 'account' });
     const info = el('div');
-    info.append(el('div', { class: 'who' }, a.label), el('div', {}, `${a.bank} ${a.number}`));
+    const line = el('div', {}, `${a.bank} `);
+    line.append(el('span', { class: 'number' }, a.number)); // 줄이 바뀌어도 계좌번호는 끊기지 않게
+    info.append(el('div', { class: 'who' }, a.label), line);
     const btn = el('button', { class: 'copy-btn', type: 'button' }, t('복사', 'Copy'));
     btn.addEventListener('click', async () => {
       showToast((await copyText(`${a.bank} ${a.number}`)) ? t('복사했어요', 'Copied') : holdToCopy());

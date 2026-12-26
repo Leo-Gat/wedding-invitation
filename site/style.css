@@ -142,7 +142,7 @@ html[lang='en'] .names:not(.names-en), html:not([lang='en']) .names-en { display
 .map-links { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 0 26px; }
 .map-links a {
   display: block; padding: 10px 0; border-radius: 10px; background: var(--card);
-  border: 1px solid var(--line); color: var(--text); text-decoration: none; font-size: 14px;
+  color: var(--text); text-decoration: none; font-size: 14px;
 }
 .entry-box { text-align: left; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 18px 4px 16px; font-size: 16px; line-height: 1.75; } /* 상자 대신 위아래 줄 */
 .entry-box p { margin: 0; }
@@ -190,12 +190,13 @@ html[lang='en'] .names:not(.names-en), html:not([lang='en']) .names-en { display
 
 /* 마음 전하실 곳 */
 .accounts { display: grid; gap: 10px; text-align: left; }
-.accounts details { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); }
+.accounts details { background: var(--card); border-radius: var(--radius); }
 .accounts summary { padding: 14px 18px; cursor: pointer; list-style: none; display: flex; justify-content: space-between; }
 .accounts summary::-webkit-details-marker { display: none; }
 .accounts summary::after { content: '⌄'; color: var(--accent); }
 .accounts details[open] summary::after { content: '⌃'; }
 .account { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 18px; border-top: 1px solid var(--line); font-size: 16px; }
+.account .number { white-space: nowrap; }
 .account .who { color: var(--text-soft); font-size: 14px; }
 .copy-btn {
   flex: none; border: 1px solid var(--line); background: var(--bg); border-radius: 8px; padding: 6px 12px; font-size: 14px;
@@ -208,11 +209,10 @@ html[lang='en'] .names:not(.names-en), html:not([lang='en']) .names-en { display
 .donation-logos { display: grid; align-items: start; grid-template-columns: 1fr 1fr; gap: 14px; }
 .donation-logo { padding: 0; border: 0; background: none; }
 .donation-circle {
-  display: flex; align-items: center; justify-content: center; width: 104px; height: 104px; margin: 0 auto 10px;
-  overflow: hidden; border: 1px solid var(--line); border-radius: 50%; background: #fff;
+  display: flex; align-items: center; justify-content: center; width: 76px; height: 76px; margin: 0 auto 10px;
+  overflow: hidden; border-radius: 50%; background: #fff;
 }
-.donation-logo .donation-circle { box-shadow: 0 1px 5px rgba(61, 52, 44, 0.3); } /* 누를 수 있어 보이게 */
-.donation-circle img { width: 74px; height: 74px; object-fit: contain; }
+.donation-circle img { width: 54px; height: 54px; object-fit: contain; }
 .donation-name { display: block; font-size: 14px; line-height: 1.5; }
 .donation-popup {
   position: fixed; inset: 0; z-index: 40; padding: 24px; background: rgba(40, 32, 25, 0.55);
@@ -272,13 +272,15 @@ html[lang='en'] .names:not(.names-en), html:not([lang='en']) .names-en { display
   flex: 1; min-width: 0; padding: 10px 0; border: 1px solid var(--line); background: var(--card);
   border-radius: 8px; font-size: 16px; white-space: nowrap; color: var(--text);
 }
+.rsvp-toggle button:disabled { opacity: 0.4; cursor: default; }
 .rsvp-toggle button.on { background: var(--accent-dark); border-color: var(--accent-dark); color: #fff; }
 .rsvp-input {
   width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px;
   background: var(--card); font: inherit; font-size: 16px; color: var(--text);
 }
-.rsvp-count { display: flex; align-items: center; gap: 8px; }
-.rsvp-count .rsvp-input { width: 72px; text-align: center; }
+/* 식사에 딸린 인원: 식사 버튼 바로 아래에 한 단계 작게 */
+.rsvp-count { grid-column: 2; display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 14px; color: var(--text-soft); }
+.rsvp-count .rsvp-input { width: 56px; padding: 6px 8px; text-align: center; }
 .rsvp-message { min-height: 1.2em; margin: 8px 0 0; font-size: 14px; color: #a0583f; text-align: center; }
 .rsvp-submit {
   width: 100%; margin-top: 6px; padding: 14px 0; border: 0; border-radius: 8px;
@@ -309,16 +311,20 @@ html[lang='en'] .names:not(.names-en), html:not([lang='en']) .names-en { display
 .music-btn:not(.playing) .record { opacity: 0.8; }
 .music-btn:not(.playing)::after { content: ''; position: absolute; left: 5px; top: 21px; width: 34px; height: 2px; border-radius: 1px; background: #f8f6f0; box-shadow: 0 0 0 1px #1b1918; transform: rotate(-45deg); }
 
-/* 한국어·영어 버튼(왼쪽 위). 음악 버튼과 같은 크기로 마주 본다. 링크를 열자마자 뜨는 참석 팝업보다 위에 있어야 그때도 누를 수 있다 */
+/* 한국어·영어 버튼(왼쪽 위). 음악 버튼과 가운데 높이를 맞춘다. 참석 팝업이 열려 있어도 누를 수 있게 그보다 위에 둔다 */
 .lang-btn {
-  position: fixed; top: calc(14px + env(safe-area-inset-top)); left: max(14px, calc(50% - var(--page-width) / 2 + 14px)); z-index: 45;
-  width: 44px; height: 44px; padding: 0; border: 1px solid var(--line); border-radius: 50%;
-  background: var(--bg); color: var(--text); box-shadow: 0 1px 5px rgba(61, 52, 44, 0.35);
-  font-size: 14px; font-weight: 600; line-height: 1; letter-spacing: 0.04em;
+  position: fixed; top: calc(19px + env(safe-area-inset-top)); left: max(16px, calc(50% - var(--page-width) / 2 + 16px)); z-index: 45;
+  width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%;
+  background: #fff; color: var(--text); box-shadow: 0 1px 3px rgba(61, 52, 44, 0.15);
+  font-size: 13px; font-weight: 300; line-height: 1; letter-spacing: 0.04em;
 }
+
+/* 보이는 것보다 조금 넓게 눌리게 */
+.lang-btn::after { content: ''; position: absolute; inset: -5px; border-radius: 50%; }
 
 /* 영어 화면: 낱말이 길어 칸 너비와 글자 사이만 조금 고친다 */
 html[lang='en'] .greeting .body, html[lang='en'] .program-intro { letter-spacing: 0; }
+html[lang='en'] .program-note { text-wrap: balance; }
 html[lang='en'] .program-info div { grid-template-columns: 52px 1fr; }
 html[lang='en'] .venue-address { font-size: 14px; }
 html[lang='en'] .program-en { display: none; } /* 제목과 같은 말이 두 번 나오지 않게 */

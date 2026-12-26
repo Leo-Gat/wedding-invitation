@@ -2,14 +2,10 @@
 // Apps Script와 Node 테스트(vm) 양쪽에서 돌도록 모듈 문법을 쓰지 않고, 상수는 var로 둔다.
 
 var CAP = 120; // 공연 정원(본인 포함 인원의 합, 신랑신부 제외)
-var DEADLINE_MS = Date.parse('2027-02-24T23:59:59+09:00'); // 1차 회신 마감
+var TIME_CAP = 30; // 전시 입장 시각마다의 정원(본인 포함 인원의 합)
 var ENTRY_TIMES = ['16:00', '16:20', '16:40', '17:00']; // 전시 입장 시각
 var ATTENDS = ['performance', 'exhibition', 'absent'];
 var SIDES = ['groom', 'bride'];
-
-function isPastDeadline(nowMs) {
-  return nowMs > DEADLINE_MS;
-}
 
 function isIntIn_(v, min, max) {
   return typeof v === 'number' && Number.isInteger(v) && v >= min && v <= max;
@@ -78,6 +74,13 @@ function seatsTaken(rows, exceptRespondentId) {
   }, 0);
 }
 
+function timeTaken(rows, entryTime, exceptRespondentId) {
+  return latestByRespondent(rows).reduce(function (sum, r) {
+    if (r.attend !== 'exhibition' || r.entryTime !== entryTime || r.respondentId === exceptRespondentId) return sum;
+    return sum + r.count;
+  }, 0);
+}
+
 function previousOf_(rows, respondentId) {
   var found = null;
   for (var i = 0; i < rows.length; i++) {
@@ -86,19 +89,26 @@ function previousOf_(rows, respondentId) {
   return found;
 }
 
-function decideRsvp(rows, req, nowMs, cap) {
+// 정원이 넘치면 full과 함께 이 사람이 쓸 수 있는 남은 자리(left)를 알려 준다. 전시는 field가 entryTime.
+function decideRsvp(rows, req) {
   var v = validateRsvp(req);
   if (!v.ok) return v;
-  if (req.attend !== 'performance') return { ok: true };
-  if (req.wave !== 1) return invalid_('attend');
+  if (req.attend === 'absent') return { ok: true };
+  var performance = req.attend === 'performance';
+  if (performance && req.wave !== 1) return invalid_('attend');
 
-  if (isPastDeadline(nowMs)) {
-    var prev = previousOf_(rows, req.respondentId);
-    if (prev && prev.attend === 'performance' && req.count <= prev.count) return { ok: true };
-    return { ok: false, reason: 'closed' };
-  }
-  if (seatsTaken(rows, req.respondentId) + req.count > cap) return { ok: false, reason: 'full' };
-  return { ok: true };
+  // 이미 잡아 둔 자리를 그대로 두거나 줄이는 것은 정원이 찼어도 받는다.
+  var prev = previousOf_(rows, req.respondentId);
+  var sameSeat = prev && prev.attend === req.attend && (performance || prev.entryTime === req.entryTime);
+  if (sameSeat && req.count <= prev.count) return { ok: true };
+
+  var left = performance
+    ? CAP - seatsTaken(rows, req.respondentId)
+    : TIME_CAP - timeTaken(rows, req.entryTime, req.respondentId);
+  if (req.count <= left) return { ok: true };
+  var full = { ok: false, reason: 'full', left: Math.max(0, left) };
+  if (!performance) full.field = 'entryTime';
+  return full;
 }
 
 function summarize(rows) {
@@ -115,9 +125,12 @@ function summarize(rows) {
   return out;
 }
 
-function publicStatus(rows, wave, nowMs) {
-  var open = wave === 1 && !isPastDeadline(nowMs) && seatsTaken(rows) < CAP;
-  return { wave: wave, performanceOpen: open };
+function publicStatus(rows, wave) {
+  return {
+    wave: wave,
+    performanceOpen: wave === 1 && seatsTaken(rows) < CAP,
+    fullTimes: ENTRY_TIMES.filter(function (t) { return timeTaken(rows, t) >= TIME_CAP; }),
+  };
 }
 
 function validateGuestbook(entry) {

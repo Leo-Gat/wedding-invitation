@@ -12,8 +12,8 @@ export const ATTEND_LABEL_EN = {
   absent: 'Decline',
 };
 
-export function choicesFor({ wave, performanceOpen }) {
-  return wave === 1 && performanceOpen ? ['performance', 'exhibition', 'absent'] : ['exhibition', 'absent'];
+export function choicesFor({ wave }) {
+  return wave === 1 ? ['performance', 'exhibition', 'absent'] : ['exhibition', 'absent'];
 }
 
 // 전시 입장 시각(20분 단위). 바꾸면 서버(apps-script/Logic.gs의 ENTRY_TIMES)도 함께 바꾸고 다시 배포해야 회신이 저장된다.
@@ -101,35 +101,52 @@ const FIELD_MESSAGE_EN = {
 
 const CHECK_AGAIN_EN = 'Please check your answers once more.';
 
-export function reasonMessageEn(reason, wave, field, previous) {
+// 이미 잡아 둔 공연 자리 수. 서버가 알려 주는 left(이 사람이 쓸 수 있는 자리)가 이보다 많아야 더 늘릴 수 있다.
+export function heldSeats(previous) {
+  return previous?.attend === 'performance' ? previous.count : 0;
+}
+
+export function reasonMessageEn(reason, wave, field, previous, left = 0) {
   if (reason === 'network') return 'The connection is unstable. Please send it again.';
-  if ((reason === 'full' || reason === 'closed') && previous?.attend === 'performance') {
+  if (reason === 'full' && field === 'entryTime') {
+    return left > 0
+      ? `Only ${left} more can join at this time. Please reduce your party or choose another time.`
+      : 'This arrival time is now full. Please choose another time.';
+  }
+  if (reason === 'full' && left > heldSeats(previous)) return `Only ${left} seats are available for the performance. Please check your party size.`;
+  if (reason === 'full' && previous?.attend === 'performance') {
     return `Your performance booking (party of ${previous.count}) is unchanged. No more seats can be added.`;
   }
   if (reason === 'full' && wave === 1) return 'The performance is fully booked. Would you join us at the exhibition instead?';
-  if (reason === 'closed' && wave === 1) return 'Performance RSVPs closed on February 24. Would you join us at the exhibition instead?';
   if (reason === 'invalid') return FIELD_MESSAGE_EN[field] || CHECK_AGAIN_EN;
   return CHECK_AGAIN_EN;
 }
 
-export function reasonMessage(reason, wave, field, previous) {
+export function reasonMessage(reason, wave, field, previous, left = 0) {
   if (reason === 'network') return '연결이 잠시 불안해요. 다시 보내 주세요.';
-  if ((reason === 'full' || reason === 'closed') && previous?.attend === 'performance') {
+  if (reason === 'full' && field === 'entryTime') {
+    return left > 0
+      ? `이 시각은 ${left}명까지만 더 모실 수 있어요. 인원을 줄이거나 다른 시각을 골라 주세요.`
+      : '이 시각은 자리가 모두 찼어요. 다른 시각을 골라 주세요.';
+  }
+  if (reason === 'full' && left > heldSeats(previous)) return `공연은 ${left}명까지 자리가 있어요. 인원을 다시 확인해 주세요.`;
+  if (reason === 'full' && previous?.attend === 'performance') {
     return `지금 공연 인원 ${previous.count}명은 그대로예요. 더 늘릴 자리는 없어요.`;
   }
   if (reason === 'full') return wave === 1 ? '공연 자리가 모두 찼어요. 결혼전시로 함께해 주시겠어요?' : CHECK_AGAIN;
-  if (reason === 'closed') return wave === 1 ? '공연 회신은 2월 24일까지였어요. 결혼전시로 함께해 주시겠어요?' : CHECK_AGAIN;
   if (reason === 'invalid') return FIELD_MESSAGE[field] || CHECK_AGAIN;
   return CHECK_AGAIN;
 }
 
-// 팝업 선택지: 이미 공연을 고른 1차 손님은 공연이 닫혀도 공연 버튼을 남겨 인원 줄이기·식사 고치기를 할 수 있게 한다.
-export function popupChoices(status, previousAttend) {
-  const choices = choicesFor(status);
-  if (status.wave === 1 && previousAttend === 'performance' && !choices.includes('performance')) {
-    return ['performance', ...choices];
-  }
-  return choices;
+// 공연 정원(120명)이 차서 버튼을 눌리지 않게 할지. 이미 공연을 고른 손님은 인원 줄이기·식사 고치기를 할 수 있게 열어 둔다.
+export function performanceClosed(status, previous) {
+  return status.wave === 1 && !status.performanceOpen && previous?.attend !== 'performance';
+}
+
+// 정원(30명)이 차서 눌리지 않게 할 전시 입장 시각. 자기가 이미 고른 시각은 열어 둔다.
+export function closedTimes(status, previous) {
+  const own = previous?.attend === 'exhibition' ? previous.entryTime : null;
+  return (status.fullTimes ?? []).filter((time) => time !== own);
 }
 
 // 팝업을 처음 그릴 때의 값. 지난 회신은 되살리되, 성함은 남의 이름이 적힌 것처럼 보이지 않게 늘 비워 둔다.

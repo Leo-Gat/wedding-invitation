@@ -90,7 +90,7 @@ test('키가 틀리거나 없으면 공연은 invalid, 줄이 생기지 않음',
 test('119명 차 있을 때 공연 2명은 full, 줄이 생기지 않음', () => {
   const { key, post, sheet } = boot();
   for (let i = 0; i < 119; i++) assert.equal(post(rsvp({ key })).ok, true);
-  assert.deepEqual(post(rsvp({ key, count: 2, mealCount: 2 })), { ok: false, reason: 'full' });
+  assert.deepEqual(post(rsvp({ key, count: 2, mealCount: 2 })), { ok: false, reason: 'full', left: 1 });
   assert.equal(sheet('회신').rows.length, 120);
 });
 
@@ -110,15 +110,15 @@ test('시트에 손으로 넣은 회신ID 빈 줄도 각각 한 사람으로 센
   const t = new Date(BEFORE);
   sheet('회신').appendRow([t, '', 1, '신랑측', '오프라인1', '', '공연', 60, '', '예', 60]);
   sheet('회신').appendRow([t, '', 1, '신부측', '오프라인2', '', '공연', 60, '', '예', 60]);
-  assert.deepEqual(get({ action: 'status', k: key }), { ok: true, wave: 1, performanceOpen: false });
+  assert.deepEqual(get({ action: 'status', k: key }), { ok: true, wave: 1, performanceOpen: false, fullTimes: [] });
 });
 
 test('status: 1차 키면 wave 1, 아니면 2. 회신 내용은 응답에 없음', () => {
   const { key, get, post } = boot();
   post(rsvp({ key, name: '비밀이름', phone: '010-9999-8888' }));
   const s1 = get({ action: 'status', k: key });
-  assert.deepEqual(s1, { ok: true, wave: 1, performanceOpen: true });
-  assert.deepEqual(get({ action: 'status' }), { ok: true, wave: 2, performanceOpen: false });
+  assert.deepEqual(s1, { ok: true, wave: 1, performanceOpen: true, fullTimes: [] });
+  assert.deepEqual(get({ action: 'status' }), { ok: true, wave: 2, performanceOpen: false, fullTimes: [] });
   const raw = JSON.stringify(s1) + JSON.stringify(get({ action: 'guestbook' }));
   assert.ok(!raw.includes('비밀이름'));
   assert.ok(!raw.includes('9999'));
@@ -177,4 +177,22 @@ test('시트 자동 변환: =로 시작하는 이름·글이 수식이 되지 �
   const e = get({ action: 'guestbook' }).entries[0];
   assert.equal(e.name, '+친구');
   assert.equal(e.message, '=)');
+});
+
+test('전시 한 시각이 30명이 되면 status에 그 시각이 실리고 더는 받지 않음', () => {
+  const { key, get, post, sheet } = boot();
+  const show = (count, extra = {}) => rsvp({ attend: 'exhibition', entryTime: '16:20', count, mealCount: count, ...extra });
+  for (let i = 0; i < 3; i++) assert.equal(post(show(10)).ok, true);
+  assert.deepEqual(get({ action: 'status' }).fullTimes, ['16:20']);
+  assert.deepEqual(get({ action: 'status', k: key }).fullTimes, ['16:20']);
+  assert.deepEqual(post(show(1)), { ok: false, reason: 'full', left: 0, field: 'entryTime' });
+  assert.equal(sheet('회신').rows.length, 4);
+  assert.equal(post(show(1, { entryTime: '16:40' })).ok, true);
+});
+
+test('2월 24일이 지나도 정원이 남아 있으면 공연을 받음', () => {
+  const { G, key, get, post } = boot();
+  G.now_ = () => Date.parse('2027-03-01T12:00:00+09:00');
+  assert.equal(get({ action: 'status', k: key }).performanceOpen, true);
+  assert.deepEqual(post(rsvp({ key })), { ok: true });
 });

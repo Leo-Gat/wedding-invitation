@@ -7,10 +7,10 @@ const perf = (extra = {}) => ({ action: 'rsvp', key: 'test', respondentId: 'resp
 
 test('가짜 서버: test 키는 1차, 공연 신청하면 자리가 줄고 차면 닫힘', async () => {
   const api = createFakeApi({ cap: 3 });
-  assert.deepEqual(await api.status('test'), { ok: true, wave: 1, performanceOpen: true });
-  assert.deepEqual(await api.status(''), { ok: true, wave: 2, performanceOpen: false });
+  assert.deepEqual(await api.status('test'), { ok: true, wave: 1, performanceOpen: true, fullTimes: [] });
+  assert.deepEqual(await api.status(''), { ok: true, wave: 2, performanceOpen: false, fullTimes: [] });
   assert.deepEqual(await api.submitRsvp(perf()), { ok: true });
-  assert.deepEqual(await api.submitRsvp(perf({ respondentId: 'resp-bbbbbbbb', count: 2 })), { ok: false, reason: 'full' });
+  assert.deepEqual(await api.submitRsvp(perf({ respondentId: 'resp-bbbbbbbb', count: 2 })), { ok: false, reason: 'full', left: 1 });
   assert.deepEqual(await api.submitRsvp(perf({ respondentId: 'resp-bbbbbbbb', count: 1, mealCount: 1 })), { ok: true });
   assert.equal((await api.status('test')).performanceOpen, false);
   // 같은 사람이 줄이면 자리가 돌아옴
@@ -41,12 +41,12 @@ test('가짜 서버: 방명록 쓰고 최신순으로 읽기', async () => {
 test('fakeOptionsFromSearch: fake=full, fake=fail', () => {
   assert.equal(fakeOptionsFromSearch('?k=test&fake=full').seatsTaken, 120);
   assert.equal(fakeOptionsFromSearch('?k=test&fake=fail').failNext, true);
-  assert.deepEqual(fakeOptionsFromSearch(''), { seatsTaken: 0, failNext: false });
+  assert.deepEqual(fakeOptionsFromSearch(''), { seatsTaken: 0, timesTaken: {}, failNext: false });
 });
 
 test('createApi: apiUrl이 비면 가짜 서버', async () => {
   const api = createApi({ apiUrl: '' });
-  assert.deepEqual(await api.status('test'), { ok: true, wave: 1, performanceOpen: true });
+  assert.deepEqual(await api.status('test'), { ok: true, wave: 1, performanceOpen: true, fullTimes: [] });
 });
 
 test('createApi: POST는 text/plain JSON 본문', async () => {
@@ -82,4 +82,12 @@ test('createApi: apiUrl이 비어도 localhost가 아니면 가짜 서버를 쓰
   assert.deepEqual(await live.submitRsvp(perf()), { ok: false, reason: 'network' });
   const local = createApi({ apiUrl: '', hostname: '127.0.0.1' });
   assert.equal((await local.status('test')).ok, true);
+});
+
+test('가짜 서버: 전시 시각이 30명이 되면 그 시각만 닫힘', async () => {
+  const api = createFakeApi({ timesTaken: { '16:20': 29 } });
+  const show = (count) => perf({ attend: 'exhibition', entryTime: '16:20', count, mealCount: count });
+  assert.deepEqual(await api.submitRsvp(show(2)), { ok: false, reason: 'full', field: 'entryTime', left: 1 });
+  assert.deepEqual(await api.submitRsvp(show(1)), { ok: true });
+  assert.deepEqual((await api.status('')).fullTimes, ['16:20']);
 });
