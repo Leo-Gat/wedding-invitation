@@ -47,13 +47,13 @@ export const CONFIG = {
       name: '홀트아동복지회',
       logo: 'img/logo-holt.png',
       url: 'https://love.holt.or.kr/',
-      reason: '축하의 마음을 나누는 뜻으로, 도움이 필요한 아동과 한부모가정의 돌봄·자립을 지원하는 홀트아동복지회에 기부하려 합니다.',
+      reason: '축하의 마음을 나누는 뜻으로,\n학대피해아동 및 한부모가정을 지원하는\n홀트아동복지회에 기부하려 합니다.',
     },
     {
       name: '동물권행동 카라',
       logo: 'img/logo-kara.svg',
       url: 'https://www.ekara.org/',
-      reason: '축하의 마음을 나누는 뜻으로, 동물 보호와 권리 증진을 위해 활동하는 동물권행동 카라에 기부하려 합니다.',
+      reason: '축하의 마음을 나누는 뜻으로,\n동물 보호와 권리 증진을 위해 활동하는\n동물권행동 카라에 기부하려 합니다.',
     },
   ],
 
@@ -89,7 +89,7 @@ export const CONFIG = {
     donations: [
       {
         name: 'Holt Children’s Services',
-        reason: 'To share the joy of our wedding, we plan to donate to Holt Children’s Services, which supports the care and independence of children in need and single-parent families.',
+        reason: 'To share the joy of our wedding, we plan to donate to Holt Children’s Services, which supports abused children and single-parent families.',
       },
       {
         name: 'KARA Animal Rights',

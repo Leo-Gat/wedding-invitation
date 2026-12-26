@@ -109,7 +109,7 @@ html[lang='en'] .names:not(.names-en), html:not([lang='en']) .names-en { display
 .program-info dt { color: var(--accent-dark); font-weight: 600; }
 .program-info dd { margin: 0; }
 .program-note { margin: 18px auto 0; max-width: 320px; font-size: 14px; color: var(--text-soft); line-height: 1.75; white-space: pre-line; }
-.program-ask { font-family: var(--font-title); white-space: pre-line; color: var(--text); line-height: 2; margin: 44px -10px 0; letter-spacing: -0.03em; } /* 맨 위 '저희 결혼식은~'과 같은 글씨 */
+.program-ask { font-family: var(--font-title); font-weight: 700; white-space: pre-line; color: var(--text); line-height: 2; margin: 44px -10px 0; letter-spacing: -0.03em; } /* 맨 위 '저희 결혼식은~'과 같은 글씨 */
 /* 2부는 1부에 이어지는 섹션: 같은 바탕에 짧은 줄로만 나눈다 */
 .program-cont { padding-top: 0; }
 .program-cont::before { content: ''; display: block; width: 28px; height: 1px; background: var(--accent); margin: 0 auto 48px; }
@@ -150,11 +150,12 @@ html[lang='en'] .names:not(.names-en), html:not([lang='en']) .names-en { display
 .entry-box p + p { margin-top: 6px; }
 .entry-box .entry-title { font-weight: 700; color: var(--accent-dark); margin-bottom: 10px; }
 .entry-box .entry-sub { font-size: 14px; color: var(--text-soft); margin-top: 10px; }
+html:not([lang='en']) .entry-box .entry-sub { white-space: nowrap; letter-spacing: -0.04em; font-size: min(14px, 3.2vw); margin-right: -4px; } /* 한 줄에 다 들어가게, 좁은 폰에서는 글씨를 줄인다 */
 .transit { list-style: none; margin: 26px 0 0; padding: 0; display: grid; gap: 18px; text-align: left; font-size: 16px; }
 .transit li { display: grid; grid-template-columns: 22px 1fr; gap: 10px; align-items: start; }
 .transit svg { margin-top: 3px; color: var(--accent-dark); }
 .transit b { display: block; font-size: 16px; }
-.transit span { color: var(--text-soft); font-size: 14px; line-height: 1.7; }
+.transit span { color: var(--text-soft); font-size: 14px; line-height: 1.7; white-space: pre-line; }
 
 /* 신랑·신부 소개 */
 .profiles { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
