@@ -26,7 +26,9 @@ and celebrate with us.`,
   'exhibition.note': `The meal is served until 6 PM. Please feel free to arrive by 5 PM so you can relax and enjoy your meal.`,
 
   // 1부·2부(또는 전시) 안내 맨 아래에 한 번
-  'rsvp.ask': 'So that we can prepare your seats and meals with care, please be sure to tell us your party size and schedule through “RSVP” below.',
+  'rsvp.ask': 'So that we can prepare your seats and meals with care, please be sure to tell us your party size and schedule through ',
+  'rsvp.button': 'RSVP',
+  'rsvp.askAfter': '.',
 
   'couple.title': 'Bride & Groom',
   bride: 'Bride',

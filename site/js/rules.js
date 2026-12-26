@@ -182,14 +182,15 @@ export function missingField(form) {
   return null;
 }
 
-// 청첩장 맨 아래에 처음 닿았을 때 한 번만 true. 새로 고침으로 맨 아래에서 시작한 것은 치지 않는다.
-export function createEndWatcher() {
+// 어떤 구역이 화면 가운데까지 처음 올라왔을 때 한 번만 true. 새로 고침으로 그 아래에서 시작한 것은 치지 않는다.
+// top: 화면 위에서 잰 구역의 위치, view: 화면 높이
+export function createArrivalWatcher() {
   let armed = false;
   let done = false;
-  return (top, view, full) => {
-    const end = top + view >= full - 8;
-    if (!end) armed = true;
-    if (!end || !armed || done) return false;
+  return (top, view) => {
+    const here = top <= view / 2;
+    if (!here) armed = true;
+    if (!here || !armed || done) return false;
     done = true;
     return true;
   };

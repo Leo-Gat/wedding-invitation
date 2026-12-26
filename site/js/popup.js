@@ -1,5 +1,5 @@
-// 참석 팝업. 아래 '참석 여부 등록' 버튼을 누르거나, 맨 아래까지 내리면 한 번 열린다. 하객이 쓴 값은 모두 textContent·value로만 다룬다.
-import { ENTRY_TIMES, ATTEND_LABEL, ATTEND_LABEL_EN, choicesFor, performanceClosed, exhibitionClosed, closedTimes, heldSeats, fieldsFor, toPayload, reasonMessage, reasonMessageEn, missingField, startForm, createEndWatcher } from './rules.js';
+// 참석 팝업. 아래 '참석 여부 등록' 버튼을 누르거나, 프로필까지 내려오면 한 번 저절로 열린다. 하객이 쓴 값은 모두 textContent·value로만 다룬다.
+import { ENTRY_TIMES, ATTEND_LABEL, ATTEND_LABEL_EN, choicesFor, performanceClosed, exhibitionClosed, closedTimes, heldSeats, fieldsFor, toPayload, reasonMessage, reasonMessageEn, missingField, startForm, createArrivalWatcher } from './rules.js';
 import { t, onLangChange } from './i18n.js';
 
 const SUB_LABEL = {
@@ -200,8 +200,9 @@ export function initPopup(api, initialStatus, key) {
     status = s;
     if (!overlay.hidden) render();
   }
-  function open() {
+  function open(gently = false) {
     opened = true;
+    overlay.classList.toggle('gently', gently);
     setMessage(() => '');
     render();
     overlay.hidden = false;
@@ -218,15 +219,25 @@ export function initPopup(api, initialStatus, key) {
   close.addEventListener('click', hide);
   overlay.addEventListener('click', (e) => { if (e.target === overlay) hide(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !overlay.hidden) hide(); });
-  fab.addEventListener('click', open);
+  fab.addEventListener('click', () => open());
 
-  // 맨 아래까지 읽으면 한 번 저절로 뜬다. 이미 열어 봤거나 회신한 손님에게는 띄우지 않는다.
-  const reachedEnd = createEndWatcher();
+  document.querySelectorAll('.rsvp-inline').forEach((b) => b.addEventListener('click', () => open()));
+
+  // 프로필까지 내려오면 한 번 저절로, 천천히 뜬다. 이미 열어 봤거나 회신한 손님에게는 띄우지 않는다.
+  // 넘기던 화면이 뚝 끊기지 않게 스크롤이 멎기를 기다리되, 1.2초를 넘기지는 않는다.
+  const profile = document.getElementById('profile');
+  const arrived = createArrivalWatcher();
   const otherPopup = () => document.querySelector('.lightbox:not([hidden]), .donation-popup:not([hidden])');
+  let timer = 0;
+  let latest = 0;
   window.addEventListener('scroll', () => {
-    const root = document.documentElement;
-    if (!overlay.hidden || !reachedEnd(window.scrollY, window.innerHeight, root.scrollHeight)) return;
-    setTimeout(() => { if (!opened && !saved && !otherPopup()) open(); }, 600);
+    if (arrived(profile.getBoundingClientRect().top, window.innerHeight)) latest = Date.now() + 1200;
+    if (!latest) return;
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      latest = 0;
+      if (!opened && !saved && !otherPopup()) open(true);
+    }, Math.max(0, Math.min(350, latest - Date.now())));
   }, { passive: true });
 
   // 그때의 차수·지난 회신을 붙잡아 두고, 말만 나중에 고른다.
