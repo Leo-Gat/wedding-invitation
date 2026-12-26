@@ -20,17 +20,22 @@ test('closedTimes: 찬 시각만 닫고 자기가 고른 시각은 열어 둠. �
 });
 
 test('missingField: 보내기 전에 빠진 칸을 순서대로 알려 줌', () => {
-  const base = { attend: 'exhibition', side: 'groom', name: '김', count: 2, meal: true, entryTime: '16:00', phone: '010-1234-5678' };
+  const base = { attend: 'exhibition', side: 'groom', name: '김', count: 2, meal: true, mealCount: 2, entryTime: '16:00', phone: '010-1234-5678' };
+  const show = base;
+  const perf = { ...base, attend: 'performance', entryTime: null };
   assert.equal(missingField({ ...base, attend: null }), 'attend');
   assert.equal(missingField({ ...base, side: null }), 'side');
   assert.equal(missingField({ ...base, entryTime: null }), 'entryTime');
   assert.equal(missingField({ ...base, name: '  ' }), 'name');
   assert.equal(missingField({ ...base, meal: null }), 'meal');
-  assert.equal(missingField({ ...base, count: '' }), 'count');
-  assert.equal(missingField({ ...base, count: '0' }), 'count');
-  assert.equal(missingField({ ...base, count: '11' }), 'count');
-  assert.equal(missingField({ ...base, count: '2.5' }), 'count');
-  assert.equal(missingField({ ...base, count: '3' }), null);
+  for (const bad of ['', '0', '11', '2.5']) {
+    assert.equal(missingField({ ...perf, count: bad }), 'count', bad);
+    assert.equal(missingField({ ...show, mealCount: bad }), 'mealCount', bad);
+    assert.equal(missingField({ ...show, meal: false, mealCount: bad }), null, bad); // 미예정이면 식사 인원을 보지 않음
+  }
+  assert.equal(missingField({ ...perf, count: '3' }), null);
+  assert.equal(missingField({ ...perf, mealCount: '3' }), 'mealOver');
+  assert.equal(missingField({ ...show, count: '', mealCount: '3' }), null); // 전시는 참석 인원을 묻지 않음
   assert.equal(missingField({ ...base, phone: '010-12' }), 'phone');
   assert.equal(missingField(base), null);
   assert.equal(missingField({ attend: 'absent', side: 'bride', name: '이', phone: '01012345678', meal: null, entryTime: null }), null);
@@ -38,7 +43,7 @@ test('missingField: 보내기 전에 빠진 칸을 순서대로 알려 줌', () 
 });
 
 test('missingField: 전화번호는 선택, 적었다면 형식을 봄(숫자만 적어도 됨)', () => {
-  const base = { side: 'groom', name: '김', count: 2, meal: true, entryTime: '16:00' };
+  const base = { side: 'groom', name: '김', count: 2, meal: true, mealCount: 2, entryTime: '16:00' };
   for (const attend of ['performance', 'exhibition', 'absent']) {
     assert.equal(missingField({ ...base, attend, phone: '' }), null, attend);
     assert.equal(missingField({ ...base, attend }), null, attend);
@@ -48,11 +53,12 @@ test('missingField: 전화번호는 선택, 적었다면 형식을 봄(숫자만
 });
 
 test('startForm: 지난 회신은 되살리되 성함 칸은 비워 둠', () => {
-  assert.deepEqual(startForm(null), { attend: null, side: null, name: '', phone: '', count: '', meal: null, entryTime: null });
+  assert.deepEqual(startForm(null), { attend: null, side: null, name: '', phone: '', count: '', meal: null, mealCount: '', entryTime: null });
   const f = startForm({ attend: 'exhibition', side: 'bride', name: '아무개', phone: '01012345678', count: 2, meal: true, entryTime: '16:30' });
   assert.equal(f.name, '');
   assert.equal(f.attend, 'exhibition');
   assert.equal(f.count, 2);
+  assert.equal(f.mealCount, 2); // 식사 인원을 따로 묻기 전의 회신
   assert.equal(f.entryTime, null); // 없어진 4:30은 다시 고르게
   assert.equal(startForm({ attend: 'exhibition', entryTime: '16:40' }).entryTime, '16:40');
 });

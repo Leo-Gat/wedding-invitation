@@ -124,7 +124,15 @@ export function initPopup(api, initialStatus, key) {
     return input;
   }
 
-  // 그리기: 측 → 참석 → (입장 시각) → 성함 → 전화번호 → 식사 → 인원
+  // '본인 포함 총 [ ] 명' 한 줄
+  function countInput(field, label, cls) {
+    const box = el('div', { class: cls });
+    const input = textInput(field, { type: 'text', inputmode: 'numeric', maxlength: '2', 'aria-label': label });
+    box.append(el('span', {}, t('본인 포함 총', 'Total, including you')), input, el('span', {}, t('명', '')));
+    return { box, input };
+  }
+
+  // 그리기: 측 → 참석 → (입장 시각) → 성함 → 전화번호 → (공연 참석 인원) → 식사 → (식사 인원)
   function render() {
     const choices = choicesFor(status);
     const noPerformance = performanceClosed(status, saved);
@@ -154,18 +162,34 @@ export function initPopup(api, initialStatus, key) {
     if (fields.includes('phone')) {
       fieldsBox.append(row(t('전화번호', 'Phone'), textInput('phone', { type: 'tel', inputmode: 'tel', maxlength: '24', autocomplete: 'tel', placeholder: t('선택', 'Optional') })));
     }
+    let mealInput = null;
+    if (fields.includes('count')) {
+      // 좌석 수(공연 120명)를 세는 인원. 식사 인원은 따로 고치기 전까지 이 숫자를 따라간다.
+      const label = t('참석 인원', 'Guests');
+      const { box, input } = countInput('count', label, 'rsvp-count');
+      let before = String(form.count);
+      input.addEventListener('input', () => {
+        if (form.mealCount === '' || String(form.mealCount) === before) {
+          form.mealCount = input.value;
+          if (mealInput) mealInput.value = input.value;
+        }
+        before = input.value;
+      });
+      fieldsBox.append(row(label, box, t('아기는 따로 자리가 필요할 때만 함께 세어 주세요', 'Count babies only if they need their own seat')));
+    }
     if (fields.includes('meal')) {
-      const meal = row(t('식사', 'Meal'), toggleGroup(t('식사', 'Meal'), [[true, t('예정', 'Yes')], [false, t('미예정', 'No')]], form.meal, (v) => { form.meal = v; render(); }));
-      // 인원은 식사에 딸린 정보처럼 식사 버튼 바로 아래에 작게 적는다. 정원도 이 숫자로 세므로 '미예정'이어도 묻는다.
-      const count = el('div', { class: 'rsvp-count' });
-      count.append(
-        el('span', {}, t('본인 포함 총', 'Total guests, including you')),
-        textInput('count', { type: 'text', inputmode: 'numeric', maxlength: '2', 'aria-label': t('본인 포함 총 인원', 'Total guests including you') }),
-        el('span', {}, t('명', '')),
-      );
-      meal.append(count);
-      // 좌석을 미리 헤아려야 하는 공연에만 아기 안내를 붙인다.
-      if (form.attend === 'performance') meal.append(el('p', { class: 'rsvp-help' }, t('아기는 따로 자리가 필요할 때만 함께 세어 주세요', 'Count babies only if they need their own seat')));
+      const meal = row(t('식사', 'Meal'), toggleGroup(t('식사', 'Meal'), [[true, t('예정', 'Yes')], [false, t('미예정', 'No')]], form.meal, (v) => {
+        form.meal = v;
+        if (v && form.mealCount === '' && fields.includes('count')) form.mealCount = form.count;
+        render();
+        if (v) scroll.scrollTop = scroll.scrollHeight; // 새로 생긴 식사 인원 칸이 가려지지 않게
+      }));
+      // 식사 인원은 식사에 딸린 정보처럼 식사 버튼 바로 아래에 작게 적는다.
+      if (form.meal) {
+        const { box, input } = countInput('mealCount', t('식사 인원', 'Number of meals'), 'rsvp-count rsvp-count-sub');
+        mealInput = input;
+        meal.append(box);
+      }
       fieldsBox.append(meal);
     }
   }
@@ -216,7 +240,7 @@ export function initPopup(api, initialStatus, key) {
     submit.textContent = submitLabel();
 
     if (res.ok) {
-      const keep = { ...form, count: form.count === '' ? '' : Number(form.count) };
+      const keep = { ...form, count: form.count === '' ? '' : Number(form.count), mealCount: form.mealCount === '' ? '' : Number(form.mealCount) };
       localStorage.setItem('rsvp', JSON.stringify(keep));
       saved = keep;
       setMessage(() => t('고맙습니다. 잘 받았어요.', 'Thank you. We have received your RSVP.'));
@@ -226,11 +250,14 @@ export function initPopup(api, initialStatus, key) {
     }
     // left: 이 손님이 쓸 수 있는 남은 자리. 남아 있으면 적은 것을 그대로 두고 인원만 고치게 한다.
     if (res.reason === 'full' && res.field === 'entryTime') {
-      if (!res.left) status = { ...status, fullTimes: [...(status.fullTimes ?? []), form.entryTime] };
+      status = { ...status, fullTimes: [...(status.fullTimes ?? []), form.entryTime] };
       render();
     } else if (res.reason === 'full' && !(res.left > heldSeats(saved))) {
       if (!res.left) status = { ...status, performanceOpen: false };
-      if (saved?.attend === 'performance') form.count = saved.count; // 이미 잡아 둔 자리는 그대로다
+      if (saved?.attend === 'performance') { // 이미 잡아 둔 자리는 그대로다
+        form.count = saved.count;
+        if (Number(form.mealCount) > saved.count) form.mealCount = saved.count;
+      }
       render();
     }
     sayReason(res.reason, res.field, saved, res.left);

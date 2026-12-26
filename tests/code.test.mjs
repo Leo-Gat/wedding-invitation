@@ -153,14 +153,14 @@ test('시트 자동 변환: 입장 시각이 시간 값으로 바뀌지 않고 �
   post(rsvp({ attend: 'exhibition', entryTime: '16:20', count: 2, meal: true, mealCount: 2 }));
   post(rsvp({ attend: 'exhibition', entryTime: '16:20', count: 1, meal: false, mealCount: 0 }));
   assert.equal(sheet('회신').rows[1][8], '16:20');
-  assert.deepEqual(sheet('집계').rows.find((x) => x[0] === '전시 16:20'), ['전시 16:20', 3, 2]);
+  assert.deepEqual(sheet('집계').rows.find((x) => x[0] === '전시 16:20'), ['전시 16:20', 2, 2]);
 });
 
 test('시트 자동 변환: 손으로 넣은 시간 값(Date) 입장 시각도 센다', () => {
   const { post, sheet } = boot();
   sheet('회신').rows.push([new Date(BEFORE), '', 2, '신부측', '손님', '', '전시', 2, new Date(1899, 11, 30, 17, 0), '예', 2]);
   post(rsvp({ attend: 'exhibition', entryTime: '17:00', count: 1, meal: false, mealCount: 0 }));
-  assert.deepEqual(sheet('집계').rows.find((x) => x[0] === '전시 17:00'), ['전시 17:00', 3, 2]);
+  assert.deepEqual(sheet('집계').rows.find((x) => x[0] === '전시 17:00'), ['전시 17:00', 2, 2]);
 });
 
 test('시트 자동 변환: 하이픈 없는 전화번호의 앞 0이 남음', () => {
@@ -179,15 +179,30 @@ test('시트 자동 변환: =로 시작하는 이름·글이 수식이 되지 �
   assert.equal(e.message, '=)');
 });
 
-test('전시 한 시각이 30명이 되면 status에 그 시각이 실리고 더는 받지 않음', () => {
+test('전시는 등록 1건을 1명으로 세고, 한 시각에 30건이면 status에 실리고 더는 받지 않음', () => {
   const { key, get, post, sheet } = boot();
-  const show = (count, extra = {}) => rsvp({ attend: 'exhibition', entryTime: '16:20', count, mealCount: count, ...extra });
-  for (let i = 0; i < 3; i++) assert.equal(post(show(10)).ok, true);
+  const show = (extra = {}) => rsvp({ attend: 'exhibition', entryTime: '16:20', count: 3, mealCount: 3, ...extra });
+  for (let i = 0; i < 29; i++) assert.equal(post(show()).ok, true);
+  assert.deepEqual(get({ action: 'status' }).fullTimes, []);
+  assert.equal(post(show()).ok, true);
   assert.deepEqual(get({ action: 'status' }).fullTimes, ['16:20']);
   assert.deepEqual(get({ action: 'status', k: key }).fullTimes, ['16:20']);
-  assert.deepEqual(post(show(1)), { ok: false, reason: 'full', left: 0, field: 'entryTime' });
-  assert.equal(sheet('회신').rows.length, 4);
-  assert.equal(post(show(1, { entryTime: '16:40' })).ok, true);
+  assert.deepEqual(post(show()), { ok: false, reason: 'full', field: 'entryTime' });
+  assert.equal(sheet('회신').rows.length, 31);
+  assert.equal(sheet('회신').rows[1][7], 1);
+  assert.deepEqual(sheet('집계').rows.find((x) => x[0] === '전시 16:20'), ['전시 16:20', 30, 90]);
+  assert.equal(post(show({ entryTime: '16:40' })).ok, true);
+});
+
+test('집계: 공연 참석 인원과 식사 인원이 따로, 식사 합계는 공연·전시를 더한 수', () => {
+  const { key, post, sheet } = boot();
+  post(rsvp({ key, count: 4, mealCount: 3 }));
+  post(rsvp({ key, count: 2, meal: false, mealCount: undefined }));
+  post(rsvp({ attend: 'exhibition', entryTime: '17:00', count: 1, mealCount: 5 }));
+  const rows = sheet('집계').rows;
+  assert.deepEqual(rows.find((x) => x[0] === '공연'), ['공연', 6, 3]);
+  assert.deepEqual(rows.find((x) => x[0] === '전시 17:00'), ['전시 17:00', 1, 5]);
+  assert.deepEqual(rows.find((x) => x[0] === '식사 합계'), ['식사 합계', '', 8]);
 });
 
 test('2월 24일이 지나도 정원이 남아 있으면 공연을 받음', () => {

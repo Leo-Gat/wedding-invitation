@@ -19,10 +19,11 @@ export function choicesFor({ wave }) {
 // 전시 입장 시각(20분 단위). 바꾸면 서버(apps-script/Logic.gs의 ENTRY_TIMES)도 함께 바꾸고 다시 배포해야 회신이 저장된다.
 export const ENTRY_TIMES = ['16:00', '16:20', '16:40', '17:00'];
 
+// 공연은 좌석이 있어 참석 인원을 묻고, 전시는 등록 1건을 1명으로 세므로 묻지 않는다. 식사 인원은 식사 예정일 때만 묻는다.
 export function fieldsFor(attend) {
   if (attend === 'absent') return ['side', 'name', 'phone'];
-  if (attend === 'exhibition') return ['side', 'entryTime', 'name', 'phone', 'meal', 'count'];
-  return ['side', 'name', 'phone', 'meal', 'count'];
+  if (attend === 'exhibition') return ['side', 'entryTime', 'name', 'phone', 'meal', 'mealCount'];
+  return ['side', 'name', 'phone', 'count', 'meal', 'mealCount'];
 }
 
 // 해외 번호(+1 (415) 555-1234)도 받는다. 서버는 숫자와 -만 받으므로 +는 국제전화 앞자리 00으로 바꾼다.
@@ -32,16 +33,17 @@ export function cleanPhone(phone) {
 }
 
 // 보이는 칸만 담아 서버 본문을 만든다. 숫자 칸은 숫자로 바꾼다.
-// 식사 인원은 따로 묻지 않는다: 식사하면 함께 오는 사람 모두 식사로 센다.
 export function toPayload(form, respondentId, key) {
   const payload = { action: 'rsvp', key: key || '', respondentId, attend: form.attend };
   for (const f of fieldsFor(form.attend)) {
     if (f === 'count') payload[f] = Number(form[f]);
+    else if (f === 'mealCount') { if (form.meal === true) payload[f] = Number(form[f]); }
     else if (f === 'meal') payload[f] = form.meal === true;
     else if (f === 'phone') payload[f] = cleanPhone(form[f]);
     else payload[f] = form[f] ?? '';
   }
-  if (payload.meal === true) payload.mealCount = payload.count;
+  // 전시 인원은 서버가 늘 1명으로 센다. 예전 서버 코드는 식사 인원보다 작은 인원을 거절하므로 그만큼 적어 보낸다.
+  if (form.attend === 'exhibition') payload.count = payload.mealCount ?? 1;
   return payload;
 }
 
@@ -77,9 +79,10 @@ const FIELD_MESSAGE = {
   attend: '어떻게 함께하실지 골라 주세요.',
   side: '신랑측·신부측을 골라 주세요.',
   name: '성함을 적어 주세요.',
-  count: '인원은 1~10명으로 적어 주세요.',
+  count: '참석 인원은 1~10명으로 적어 주세요.',
   meal: '식사 여부를 골라 주세요.',
-  mealCount: '식사 인원은 참석 인원보다 많을 수 없어요.',
+  mealCount: '식사 인원은 1~10명으로 적어 주세요.',
+  mealOver: '식사 인원은 참석 인원보다 많을 수 없어요.',
   entryTime: '입장 시각을 골라 주세요.',
   phone: '전화번호를 숫자로 적어 주세요.',
   message: '남길 말을 적어 주세요.',
@@ -93,7 +96,8 @@ const FIELD_MESSAGE_EN = {
   name: 'Please enter your name.',
   count: 'Please enter a number of guests from 1 to 10.',
   meal: 'Please let us know about the meal.',
-  mealCount: 'The meal count can’t be larger than the number of guests.',
+  mealCount: 'Please enter a number of meals from 1 to 10.',
+  mealOver: 'The meal count can’t be larger than the number of guests.',
   entryTime: 'Please choose your arrival time.',
   phone: 'Please check the phone number.',
   message: 'Please write a message.',
@@ -108,11 +112,7 @@ export function heldSeats(previous) {
 
 export function reasonMessageEn(reason, wave, field, previous, left = 0) {
   if (reason === 'network') return 'The connection is unstable. Please send it again.';
-  if (reason === 'full' && field === 'entryTime') {
-    return left > 0
-      ? `Only ${left} more can join at this time. Please reduce your party or choose another time.`
-      : 'This arrival time is now full. Please choose another time.';
-  }
+  if (reason === 'full' && field === 'entryTime') return 'This arrival time is now full. Please choose another time.';
   if (reason === 'full' && left > heldSeats(previous)) return `Only ${left} seats are available for the performance. Please check your party size.`;
   if (reason === 'full' && previous?.attend === 'performance') {
     return `Your performance booking (party of ${previous.count}) is unchanged. No more seats can be added.`;
@@ -124,11 +124,7 @@ export function reasonMessageEn(reason, wave, field, previous, left = 0) {
 
 export function reasonMessage(reason, wave, field, previous, left = 0) {
   if (reason === 'network') return '연결이 잠시 불안해요. 다시 보내 주세요.';
-  if (reason === 'full' && field === 'entryTime') {
-    return left > 0
-      ? `이 시각은 ${left}명까지만 더 모실 수 있어요. 인원을 줄이거나 다른 시각을 골라 주세요.`
-      : '이 시각은 자리가 모두 찼어요. 다른 시각을 골라 주세요.';
-  }
+  if (reason === 'full' && field === 'entryTime') return '이 시각은 자리가 모두 찼어요. 다른 시각을 골라 주세요.';
   if (reason === 'full' && left > heldSeats(previous)) return `공연은 ${left}명까지 자리가 있어요. 인원을 다시 확인해 주세요.`;
   if (reason === 'full' && previous?.attend === 'performance') {
     return `지금 공연 인원 ${previous.count}명은 그대로예요. 더 늘릴 자리는 없어요.`;
@@ -151,11 +147,13 @@ export function closedTimes(status, previous) {
 
 // 팝업을 처음 그릴 때의 값. 지난 회신은 되살리되, 성함은 남의 이름이 적힌 것처럼 보이지 않게 늘 비워 둔다.
 export function startForm(saved) {
-  const blank = { attend: null, side: null, name: '', phone: '', count: '', meal: null, entryTime: null };
+  const blank = { attend: null, side: null, name: '', phone: '', count: '', meal: null, mealCount: '', entryTime: null };
   if (!saved) return blank;
   // 없어진 시각(예전 4:30)으로 회신했던 분은 새 시각을 다시 고르게 한다.
   const entryTime = ENTRY_TIMES.includes(saved.entryTime) ? saved.entryTime : null;
-  return { ...blank, ...saved, name: '', entryTime };
+  // 식사 인원을 따로 묻기 전의 회신은 인원 모두 식사로 셌다.
+  const mealCount = saved.mealCount ?? (saved.meal ? saved.count : '');
+  return { ...blank, ...saved, name: '', entryTime, mealCount };
 }
 
 // 보내기 전에 빠지거나 틀린 칸. 없으면 null.
@@ -166,7 +164,12 @@ export function missingField(form) {
   if (fields.includes('entryTime') && !form.entryTime) return 'entryTime';
   if (!String(form.name || '').trim()) return 'name';
   if (fields.includes('phone') && form.phone && !/^[0-9-]{9,15}$/.test(cleanPhone(form.phone))) return 'phone';
+  const upToTen = (v) => /^(10|[1-9])$/.test(String(v ?? '').trim());
+  if (fields.includes('count') && !upToTen(form.count)) return 'count';
   if (fields.includes('meal') && typeof form.meal !== 'boolean') return 'meal';
-  if (fields.includes('count') && !/^(10|[1-9])$/.test(String(form.count ?? '').trim())) return 'count';
+  if (fields.includes('mealCount') && form.meal) {
+    if (!upToTen(form.mealCount)) return 'mealCount';
+    if (fields.includes('count') && Number(form.mealCount) > Number(form.count)) return 'mealOver';
+  }
   return null;
 }

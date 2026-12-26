@@ -278,9 +278,11 @@ html[lang='en'] .names:not(.names-en), html:not([lang='en']) .names-en { display
   width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px;
   background: var(--card); font: inherit; font-size: 16px; color: var(--text);
 }
+.rsvp-count { grid-column: 2; display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.rsvp-count .rsvp-input { width: 64px; text-align: center; }
 /* 식사에 딸린 인원: 식사 버튼 바로 아래에 한 단계 작게 */
-.rsvp-count { grid-column: 2; display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 14px; color: var(--text-soft); }
-.rsvp-count .rsvp-input { width: 56px; padding: 6px 8px; text-align: center; }
+.rsvp-count-sub { margin-top: 8px; color: var(--text-soft); }
+.rsvp-count-sub .rsvp-input { width: 56px; padding: 6px 8px; }
 .rsvp-message { min-height: 1.2em; margin: 8px 0 0; font-size: 14px; color: #a0583f; text-align: center; }
 .rsvp-submit {
   width: 100%; margin-top: 6px; padding: 14px 0; border: 0; border-radius: 8px;

@@ -9,9 +9,9 @@ test('choicesFor: 1차는 정원이 차도 세 갈래(공연은 버튼만 닫힘
   assert.deepEqual(choicesFor({ wave: 2, performanceOpen: false }), ['exhibition', 'absent']);
 });
 
-test('fieldsFor: 레퍼런스처럼 측 → 입장 시각 → 성함 → 전화 → 식사 → 인원 순, 식사 인원은 따로 묻지 않음', () => {
-  assert.deepEqual(fieldsFor('performance'), ['side', 'name', 'phone', 'meal', 'count']);
-  assert.deepEqual(fieldsFor('exhibition'), ['side', 'entryTime', 'name', 'phone', 'meal', 'count']);
+test('fieldsFor: 공연은 참석 인원과 식사 인원을, 전시는 식사 인원만 물음', () => {
+  assert.deepEqual(fieldsFor('performance'), ['side', 'name', 'phone', 'count', 'meal', 'mealCount']);
+  assert.deepEqual(fieldsFor('exhibition'), ['side', 'entryTime', 'name', 'phone', 'meal', 'mealCount']);
   assert.deepEqual(fieldsFor('absent'), ['side', 'name', 'phone']);
 });
 
@@ -24,19 +24,22 @@ test('toPayload: 불참이면 인원·식사·입장 시각을 버림', () => {
   assert.deepEqual(p, { action: 'rsvp', key: 'KEY', respondentId: 'resp-12345678', attend: 'absent', side: 'groom', name: '김', phone: '01012345678' });
 });
 
-test('toPayload: 식사하면 식사 인원은 본인 포함 인원 전체', () => {
-  const p = toPayload({ attend: 'performance', side: 'bride', name: '이', count: '4', meal: true, phone: '' }, 'resp-12345678', '');
+test('toPayload: 공연은 참석 인원과 식사 인원을 따로 보냄', () => {
+  const p = toPayload({ attend: 'performance', side: 'bride', name: '이', count: '4', meal: true, mealCount: '3', phone: '' }, 'resp-12345678', '');
   assert.equal(p.count, 4);
-  assert.equal(p.mealCount, 4);
+  assert.equal(p.mealCount, 3);
 });
 
 test('toPayload: 숫자 칸은 숫자로, 식사 안 하심이면 식사 인원 없음', () => {
   const p = toPayload({ attend: 'performance', side: 'bride', name: '이', count: '2', meal: false, mealCount: '2', entryTime: '16:00', phone: '' }, 'resp-12345678', '');
   assert.deepEqual(p, { action: 'rsvp', key: '', respondentId: 'resp-12345678', attend: 'performance', side: 'bride', name: '이', count: 2, meal: false, phone: '' });
-  const e = toPayload({ attend: 'exhibition', side: 'bride', name: '이', count: '3', meal: true, mealCount: '1', entryTime: '16:30', phone: '' }, 'resp-12345678', '');
+  const e = toPayload({ attend: 'exhibition', side: 'bride', name: '이', count: '', meal: true, mealCount: '3', entryTime: '16:30', phone: '' }, 'resp-12345678', '');
   assert.equal(e.entryTime, '16:30');
   assert.equal(e.mealCount, 3);
-  assert.equal(e.count, 3);
+  assert.equal(e.count, 3); // 예전 서버도 받게 식사 인원만큼. 새 서버는 1명으로 센다
+  const n = toPayload({ attend: 'exhibition', side: 'bride', name: '이', count: '5', meal: false, mealCount: '3', entryTime: '16:20', phone: '' }, 'resp-12345678', '');
+  assert.equal(n.count, 1);
+  assert.equal('mealCount' in n, false);
 });
 
 test('daysUntil: KST 날짜 기준', () => {
@@ -84,8 +87,7 @@ test('ddayLabel: 남은 날은 D-숫자, 당일은 D-Day, 지나면 빈칸', () 
   assert.equal(ddayLabel(-1), '');
 });
 
-test('reasonMessage: 전시 시각이 찼거나 자리가 모자랄 때', () => {
-  assert.match(reasonMessage('full', 2, 'entryTime', null, 0), /모두 찼어요/);
-  assert.match(reasonMessage('full', 2, 'entryTime', null, 2), /2명까지만/);
+test('reasonMessage: 전시 시각이 찼거나 공연 자리가 모자랄 때', () => {
+  assert.match(reasonMessage('full', 2, 'entryTime'), /모두 찼어요/);
   assert.match(reasonMessage('full', 1, undefined, null, 1), /1명까지/);
 });

@@ -121,6 +121,7 @@ function rewriteSummary_(rows, nowMs) {
   ENTRY_TIMES.forEach(function (t) {
     table.push(['전시 ' + t, s.exhibition[t].people, s.exhibition[t].meals]);
   });
+  table.push(['식사 합계', '', s.meals]);
   table.push(['불참', s.absent, '']);
   table.push(['남은 공연 자리', s.seatsLeft, '']);
   table.push(['마지막 갱신', new Date(nowMs), '']);

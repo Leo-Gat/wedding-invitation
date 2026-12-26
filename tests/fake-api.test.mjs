@@ -87,7 +87,7 @@ test('createApi: apiUrl이 비어도 localhost가 아니면 가짜 서버를 쓰
 test('가짜 서버: 전시 시각이 30명이 되면 그 시각만 닫힘', async () => {
   const api = createFakeApi({ timesTaken: { '16:20': 29 } });
   const show = (count) => perf({ attend: 'exhibition', entryTime: '16:20', count, mealCount: count });
-  assert.deepEqual(await api.submitRsvp(show(2)), { ok: false, reason: 'full', field: 'entryTime', left: 1 });
-  assert.deepEqual(await api.submitRsvp(show(1)), { ok: true });
+  assert.deepEqual(await api.submitRsvp(show(4)), { ok: true }); // 식사가 4명이어도 1명으로 센다
+  assert.deepEqual(await api.submitRsvp({ ...show(1), respondentId: 'resp-bbbbbbbb' }), { ok: false, reason: 'full', field: 'entryTime' });
   assert.deepEqual((await api.status('')).fullTimes, ['16:20']);
 });

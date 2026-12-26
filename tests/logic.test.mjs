@@ -145,10 +145,11 @@ test('summarize: 공연·전시 시간대·불참과 남은 자리', () => {
     performance: { people: 2, meals: 2 },
     exhibition: {
       '16:00': { people: 0, meals: 0 },
-      '16:20': { people: 3, meals: 1 },
+      '16:20': { people: 1, meals: 1 },
       '16:40': { people: 0, meals: 0 },
-      '17:00': { people: 2, meals: 0 },
+      '17:00': { people: 1, meals: 0 },
     },
+    meals: 3,
     absent: 1,
     seatsLeft: 118,
   });
@@ -188,23 +189,34 @@ test('publicStatus: 2차 공연은 늘 닫힘, 1차는 정원에 따라. 찬 전
   assert.deepEqual(plain(L.publicStatus([], 1)), { wave: 1, performanceOpen: true, fullTimes: [] });
   assert.equal(L.publicStatus(filled(119), 1).performanceOpen, true);
   assert.equal(L.publicStatus(filled(120), 1).performanceOpen, false);
-  const shows = [row('AAAAAAAA', 'exhibition', 20), row('BBBBBBBB', 'exhibition', 9)];
-  assert.deepEqual(plain(L.publicStatus(shows, 2).fullTimes), []);
-  assert.deepEqual(plain(L.publicStatus([...shows, row('CCCCCCCC', 'exhibition', 1)], 2).fullTimes), ['16:00']);
+  assert.deepEqual(plain(L.publicStatus(shows(29), 2).fullTimes), []);
+  assert.deepEqual(plain(L.publicStatus(shows(30), 2).fullTimes), ['16:20']);
 });
 
-test('decideRsvp: 전시는 시각마다 30명까지', () => {
-  const rows = [row('AAAAAAAA', 'exhibition', 28, { entryTime: '16:20' })];
-  assert.equal(L.decideRsvp(rows, req('exhibition', { count: 2 })).ok, true);
-  assert.deepEqual(plain(L.decideRsvp(rows, req('exhibition', { count: 3 }))), { ok: false, reason: 'full', left: 2, field: 'entryTime' });
-  assert.equal(L.decideRsvp(rows, req('exhibition', { count: 3, entryTime: '16:40' })).ok, true);
+// n건이 그 전시 시각에 등록한 상태
+function shows(n, entryTime = '16:20') {
+  return Array.from({ length: n }, (_, i) => row('show-' + String(i).padStart(4, '0'), 'exhibition', 2, { entryTime }));
+}
+
+test('decideRsvp: 전시는 시각마다 등록 30건까지, 식사 인원은 상관없음', () => {
+  assert.equal(L.decideRsvp(shows(29), req('exhibition', { mealCount: 10 })).ok, true);
+  assert.deepEqual(plain(L.decideRsvp(shows(30), req('exhibition'))), { ok: false, reason: 'full', field: 'entryTime' });
+  assert.equal(L.decideRsvp(shows(30), req('exhibition', { entryTime: '16:40' })).ok, true);
+});
+
+test('전시: 인원 없이도 받고 1명으로 저장, 식사 인원은 1~10명', () => {
+  const r = req('exhibition', { count: undefined, mealCount: 4 });
+  assert.equal(L.validateRsvp(r).ok, true);
+  assert.equal(L.normalizeRsvp(r).count, 1);
+  assert.equal(L.normalizeRsvp(r).mealCount, 4);
+  assert.equal(L.validateRsvp(req('exhibition', { mealCount: 11 })).field, 'mealCount');
 });
 
 test('decideRsvp: 정원이 넘쳐 있어도 잡아 둔 자리를 그대로 두거나 줄이는 것은 받음', () => {
   const seats = [...filled(121), row('resp-new-0001', 'performance', 4)];
   assert.equal(L.decideRsvp(seats, req('performance', { count: 4, mealCount: 4 })).ok, true);
   assert.equal(L.decideRsvp(seats, req('performance', { count: 5, mealCount: 5 })).reason, 'full');
-  const shows = [row('AAAAAAAA', 'exhibition', 31, { entryTime: '16:20' }), row('resp-new-0001', 'exhibition', 3, { entryTime: '16:20' })];
-  assert.equal(L.decideRsvp(shows, req('exhibition', { count: 2 })).ok, true);
-  assert.equal(L.decideRsvp(shows, req('performance')).ok, true);
+  const mine = [...shows(31), row('resp-new-0001', 'exhibition', 1, { entryTime: '16:20' })];
+  assert.equal(L.decideRsvp(mine, req('exhibition')).ok, true);
+  assert.equal(L.decideRsvp(mine, req('performance')).ok, true);
 });

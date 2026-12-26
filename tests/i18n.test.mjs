@@ -47,7 +47,7 @@ test('영어 규칙 문구: 한국어와 같은 경우를 모두 다루고 한�
   assert.deepEqual(Object.keys(ATTEND_LABEL_EN), Object.keys(ATTEND_LABEL));
   const prev = { attend: 'performance', count: 3 };
   for (const wave of [1, 2]) for (const reason of ['full', 'network', 'invalid', 'unknown']) {
-    for (const field of [undefined, 'attend', 'side', 'name', 'count', 'meal', 'mealCount', 'entryTime', 'phone', 'message']) {
+    for (const field of [undefined, 'attend', 'side', 'name', 'count', 'meal', 'mealCount', 'mealOver', 'entryTime', 'phone', 'message']) {
       for (const p of [undefined, prev]) {
         assert.ok(!HANGUL.test(reasonMessageEn(reason, wave, field, p)));
         const generic = (m, again) => m === again;

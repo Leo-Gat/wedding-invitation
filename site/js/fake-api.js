@@ -21,7 +21,7 @@ export function createFakeApi({ cap = 120, timeCap = 30, seatsTaken = 0, timesTa
 
   const takenAt = (time, except) => {
     let n = timesTaken[time] ?? 0;
-    for (const [id, r] of latest) if (id !== except && r.attend === 'exhibition' && r.entryTime === time) n += r.count;
+    for (const [id, r] of latest) if (id !== except && r.attend === 'exhibition' && r.entryTime === time) n += 1; // 전시는 등록 1건이 1명
     return n;
   };
 
@@ -40,8 +40,7 @@ export function createFakeApi({ cap = 120, timeCap = 30, seatsTaken = 0, timesTa
         if (p.count > left) return { ok: false, reason: 'full', left };
       }
       if (p.attend === 'exhibition') {
-        const left = Math.max(0, timeCap - takenAt(p.entryTime, p.respondentId));
-        if (p.count > left) return { ok: false, reason: 'full', field: 'entryTime', left };
+        if (takenAt(p.entryTime, p.respondentId) >= timeCap) return { ok: false, reason: 'full', field: 'entryTime' };
       }
       latest.set(p.respondentId, { ...p });
       return { ok: true };

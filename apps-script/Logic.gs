@@ -2,7 +2,7 @@
 // Apps Script와 Node 테스트(vm) 양쪽에서 돌도록 모듈 문법을 쓰지 않고, 상수는 var로 둔다.
 
 var CAP = 120; // 공연 정원(본인 포함 인원의 합, 신랑신부 제외)
-var TIME_CAP = 30; // 전시 입장 시각마다의 정원(본인 포함 인원의 합)
+var TIME_CAP = 30; // 전시 입장 시각마다의 정원(등록 1건을 1명으로 센다)
 var ENTRY_TIMES = ['16:00', '16:20', '16:40', '17:00']; // 전시 입장 시각
 var ATTENDS = ['performance', 'exhibition', 'absent'];
 var SIDES = ['groom', 'bride'];
@@ -29,11 +29,19 @@ function validateRsvp(req) {
   if (req.phone !== undefined && req.phone !== '' && !(typeof req.phone === 'string' && /^[0-9-]{9,15}$/.test(req.phone))) return invalid_('phone');
   if (req.attend === 'absent') return { ok: true };
 
-  if (!isIntIn_(req.count, 1, 10)) return invalid_('count');
+  // 공연은 좌석 수라 인원을 꼭 받고, 전시는 등록 1건이 1명이라 인원을 보지 않는다.
+  var performance = req.attend === 'performance';
+  if (performance && !isIntIn_(req.count, 1, 10)) return invalid_('count');
   if (typeof req.meal !== 'boolean') return invalid_('meal');
-  if (req.meal && !isIntIn_(req.mealCount, 1, req.count)) return invalid_('mealCount');
+  if (req.meal && !isIntIn_(req.mealCount, 1, performance ? req.count : 10)) return invalid_('mealCount');
   if (req.attend === 'exhibition' && ENTRY_TIMES.indexOf(req.entryTime) < 0) return invalid_('entryTime');
   return { ok: true };
+}
+
+// 한 회신을 몇 명으로 세는지. 전시는 시트에 적힌 인원과 상관없이 1명.
+function peopleOf(r) {
+  if (r.attend === 'absent') return 0;
+  return r.attend === 'exhibition' ? 1 : r.count;
 }
 
 // 저장하기 전에 보이지 않는 칸을 비우고 이름의 앞뒤 공백을 지운다(검증을 통과한 요청만).
@@ -47,7 +55,7 @@ function normalizeRsvp(req) {
     name: req.name.trim(),
     phone: req.phone || '',
     attend: req.attend,
-    count: going ? req.count : 0,
+    count: peopleOf(req),
     entryTime: req.attend === 'exhibition' ? req.entryTime : '',
     meal: meal,
     mealCount: meal ? req.mealCount : 0,
@@ -77,7 +85,7 @@ function seatsTaken(rows, exceptRespondentId) {
 function timeTaken(rows, entryTime, exceptRespondentId) {
   return latestByRespondent(rows).reduce(function (sum, r) {
     if (r.attend !== 'exhibition' || r.entryTime !== entryTime || r.respondentId === exceptRespondentId) return sum;
-    return sum + r.count;
+    return sum + peopleOf(r);
   }, 0);
 }
 
@@ -89,7 +97,7 @@ function previousOf_(rows, respondentId) {
   return found;
 }
 
-// 정원이 넘치면 full과 함께 이 사람이 쓸 수 있는 남은 자리(left)를 알려 준다. 전시는 field가 entryTime.
+// 공연 정원이 넘치면 full과 함께 이 사람이 쓸 수 있는 남은 자리(left)를 알려 준다. 전시는 field가 entryTime.
 function decideRsvp(rows, req) {
   var v = validateRsvp(req);
   if (!v.ok) return v;
@@ -99,27 +107,28 @@ function decideRsvp(rows, req) {
 
   // 이미 잡아 둔 자리를 그대로 두거나 줄이는 것은 정원이 찼어도 받는다.
   var prev = previousOf_(rows, req.respondentId);
-  var sameSeat = prev && prev.attend === req.attend && (performance || prev.entryTime === req.entryTime);
-  if (sameSeat && req.count <= prev.count) return { ok: true };
+  if (prev && prev.attend === req.attend && (performance ? req.count <= prev.count : prev.entryTime === req.entryTime)) return { ok: true };
 
-  var left = performance
-    ? CAP - seatsTaken(rows, req.respondentId)
-    : TIME_CAP - timeTaken(rows, req.entryTime, req.respondentId);
+  if (!performance) {
+    if (timeTaken(rows, req.entryTime, req.respondentId) < TIME_CAP) return { ok: true };
+    return { ok: false, reason: 'full', field: 'entryTime' };
+  }
+  var left = CAP - seatsTaken(rows, req.respondentId);
   if (req.count <= left) return { ok: true };
-  var full = { ok: false, reason: 'full', left: Math.max(0, left) };
-  if (!performance) full.field = 'entryTime';
-  return full;
+  return { ok: false, reason: 'full', left: Math.max(0, left) };
 }
 
 function summarize(rows) {
-  var out = { performance: { people: 0, meals: 0 }, exhibition: {}, absent: 0, seatsLeft: 0 };
+  var out = { performance: { people: 0, meals: 0 }, exhibition: {}, meals: 0, absent: 0, seatsLeft: 0 };
   ENTRY_TIMES.forEach(function (t) { out.exhibition[t] = { people: 0, meals: 0 }; });
   latestByRespondent(rows).forEach(function (r) {
     if (r.attend === 'absent') { out.absent += 1; return; }
     var bucket = r.attend === 'performance' ? out.performance : out.exhibition[r.entryTime];
     if (!bucket) return;
-    bucket.people += r.count;
-    bucket.meals += r.meal ? r.mealCount : 0;
+    var meals = r.meal ? r.mealCount : 0;
+    bucket.people += peopleOf(r);
+    bucket.meals += meals;
+    out.meals += meals;
   });
   out.seatsLeft = CAP - seatsTaken(rows);
   return out;
