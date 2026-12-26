@@ -120,7 +120,7 @@ export function initPopup(api, initialStatus, key) {
   function textInput(field, attrs) {
     const input = el('input', { class: 'rsvp-input', ...attrs });
     input.value = form[field] ?? '';
-    input.addEventListener('input', () => { form[field] = input.value; });
+    input.addEventListener('input', () => { form[field] = input.value; setMessage(() => ''); });
     return input;
   }
 
