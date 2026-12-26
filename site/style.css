@@ -156,6 +156,7 @@ html:not([lang='en']) .entry-box .entry-sub { white-space: nowrap; letter-spacin
 .transit svg { margin-top: 3px; color: var(--accent-dark); }
 .transit b { display: block; font-size: 16px; }
 .transit span { color: var(--text-soft); font-size: 14px; line-height: 1.7; white-space: pre-line; }
+@media (max-width: 370px) { html:not([lang='en']) .transit span { letter-spacing: -0.04em; font-size: min(14px, 3.85vw); } } /* 좁은 폰에서도 휠체어 안내가 두 줄에 들도록 */
 
 /* 신랑·신부 소개 */
 .profiles { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
