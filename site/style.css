@@ -266,6 +266,7 @@ html[lang='en'] .names:not(.names-en), html:not([lang='en']) .names-en { display
 .rsvp-row { display: grid; grid-template-columns: 92px 1fr; align-items: center; column-gap: 10px; padding: 5px 0; }
 .rsvp-label { margin: 0; font-size: 16px; text-align: center; }
 .rsvp-help { grid-column: 2; margin: 3px 0 2px; font-size: 14px; line-height: 1.55; color: var(--text-soft); }
+@media (max-width: 370px) { .rsvp-help { letter-spacing: -0.04em; } } /* 좁은 폰에서 입장 안내가 한 줄에 들도록 */
 .rsvp-toggle { display: flex; gap: 8px; }
 .rsvp-toggle button {
   flex: 1; min-width: 0; height: 40px; padding: 0; border: 0; background: var(--card); /* 테두리 없는 흰 버튼 */
