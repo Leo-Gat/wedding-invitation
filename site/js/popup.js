@@ -1,5 +1,5 @@
-// 참석 팝업. 저절로 뜨지 않고 아래 '참석 여부 등록' 버튼을 눌러야만 열린다. 하객이 쓴 값은 모두 textContent·value로만 다룬다.
-import { ENTRY_TIMES, ATTEND_LABEL, ATTEND_LABEL_EN, choicesFor, performanceClosed, exhibitionClosed, closedTimes, heldSeats, fieldsFor, toPayload, reasonMessage, reasonMessageEn, missingField, startForm } from './rules.js';
+// 참석 팝업. 아래 '참석 여부 등록' 버튼을 누르거나, 맨 아래까지 내리면 한 번 열린다. 하객이 쓴 값은 모두 textContent·value로만 다룬다.
+import { ENTRY_TIMES, ATTEND_LABEL, ATTEND_LABEL_EN, choicesFor, performanceClosed, exhibitionClosed, closedTimes, heldSeats, fieldsFor, toPayload, reasonMessage, reasonMessageEn, missingField, startForm, createEndWatcher } from './rules.js';
 import { t, onLangChange } from './i18n.js';
 
 const SUB_LABEL = {
@@ -46,6 +46,7 @@ export function initPopup(api, initialStatus, key) {
   let saved = load('rsvp');
   let form = startForm(saved);
   let sending = false;
+  let opened = false; // 이번에 들어와서 팝업을 한 번이라도 열었는지
   let say = () => ''; // 아래쪽 안내 한 줄. 말을 바꿔도 다시 적을 수 있게 함수로 둔다
 
   // 뼈대
@@ -200,6 +201,7 @@ export function initPopup(api, initialStatus, key) {
     if (!overlay.hidden) render();
   }
   function open() {
+    opened = true;
     setMessage(() => '');
     render();
     overlay.hidden = false;
@@ -217,6 +219,15 @@ export function initPopup(api, initialStatus, key) {
   overlay.addEventListener('click', (e) => { if (e.target === overlay) hide(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !overlay.hidden) hide(); });
   fab.addEventListener('click', open);
+
+  // 맨 아래까지 읽으면 한 번 저절로 뜬다. 이미 열어 봤거나 회신한 손님에게는 띄우지 않는다.
+  const reachedEnd = createEndWatcher();
+  const otherPopup = () => document.querySelector('.lightbox:not([hidden]), .donation-popup:not([hidden])');
+  window.addEventListener('scroll', () => {
+    const root = document.documentElement;
+    if (!overlay.hidden || !reachedEnd(window.scrollY, window.innerHeight, root.scrollHeight)) return;
+    setTimeout(() => { if (!opened && !saved && !otherPopup()) open(); }, 600);
+  }, { passive: true });
 
   // 그때의 차수·지난 회신을 붙잡아 두고, 말만 나중에 고른다.
   function sayReason(reason, field, previous, left) {

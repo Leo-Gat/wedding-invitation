@@ -215,6 +215,7 @@ html:not([lang='en']) .entry-box .entry-sub { white-space: nowrap; letter-spacin
   display: flex; align-items: center; justify-content: center; width: 76px; height: 76px; margin: 0 auto 10px;
   overflow: hidden; border-radius: 50%; background: #fff;
 }
+.donation-logo .donation-circle { box-shadow: 0 1px 5px rgba(61, 52, 44, 0.22); } /* 누르는 버튼인 줄 알도록 EN 버튼처럼 옅은 그림자 */
 .donation-circle img { width: 54px; height: 54px; object-fit: contain; }
 .donation-name { display: block; font-size: 14px; line-height: 1.5; }
 .donation-popup {
