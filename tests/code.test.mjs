@@ -179,18 +179,18 @@ test('시트 자동 변환: =로 시작하는 이름·글이 수식이 되지 �
   assert.equal(e.message, '=)');
 });
 
-test('전시는 등록 1건을 1명으로 세고, 한 시각에 30건이면 status에 실리고 더는 받지 않음', () => {
+test('전시는 등록 1건을 1명으로 세고, 한 시각에 40건이면 status에 실리고 더는 받지 않음', () => {
   const { key, get, post, sheet } = boot();
   const show = (extra = {}) => rsvp({ attend: 'exhibition', entryTime: '16:20', count: 3, mealCount: 3, ...extra });
-  for (let i = 0; i < 29; i++) assert.equal(post(show()).ok, true);
+  for (let i = 0; i < 39; i++) assert.equal(post(show()).ok, true);
   assert.deepEqual(get({ action: 'status' }).fullTimes, []);
   assert.equal(post(show()).ok, true);
   assert.deepEqual(get({ action: 'status' }).fullTimes, ['16:20']);
   assert.deepEqual(get({ action: 'status', k: key }).fullTimes, ['16:20']);
   assert.deepEqual(post(show()), { ok: false, reason: 'full', field: 'entryTime' });
-  assert.equal(sheet('회신').rows.length, 31);
+  assert.equal(sheet('회신').rows.length, 41);
   assert.equal(sheet('회신').rows[1][7], 1);
-  assert.deepEqual(sheet('집계').rows.find((x) => x[0] === '전시 16:20'), ['전시 16:20', 30, 90]);
+  assert.deepEqual(sheet('집계').rows.find((x) => x[0] === '전시 16:20'), ['전시 16:20', 40, 120]);
   assert.equal(post(show({ entryTime: '16:40' })).ok, true);
 });
 

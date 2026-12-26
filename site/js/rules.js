@@ -141,7 +141,7 @@ export function performanceClosed(status, previous) {
   return status.wave === 1 && !status.performanceOpen && previous?.attend !== 'performance';
 }
 
-// 정원(30명)이 차서 눌리지 않게 할 전시 입장 시각. 자기가 이미 고른 시각은 열어 둔다.
+// 정원(40명)이 차서 눌리지 않게 할 전시 입장 시각. 자기가 이미 고른 시각은 열어 둔다.
 export function closedTimes(status, previous) {
   const own = previous?.attend === 'exhibition' ? previous.entryTime : null;
   return (status.fullTimes ?? []).filter((time) => time !== own);
