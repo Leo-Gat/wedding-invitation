@@ -155,7 +155,7 @@ export function initPopup(api, initialStatus, key) {
     const fields = fieldsFor(form.attend);
 
     if (fields.includes('entryTime')) {
-      fieldsBox.append(row(t('입장 시각', 'Arrival'), toggleGroup(t('입장 시각', 'Arrival time'), ENTRY_TIMES.map((v) => [v, `${Number(v.slice(0, 2)) - 12}${v.slice(2)}`]), form.entryTime, (v) => { form.entryTime = v; render(); }, fullTimes), t('식사는 6시까지 가능합니다.', 'The meal is served until 6 PM.')));
+      fieldsBox.append(row(t('입장 시각', 'Arrival'), toggleGroup(t('입장 시각', 'Arrival time'), ENTRY_TIMES.map((v) => [v, `${Number(v.slice(0, 2)) - 12}${v.slice(2)}`]), form.entryTime, (v) => { form.entryTime = v; render(); }, fullTimes), t('식사는 6시까지 가능해요', 'The meal is served until 6 PM')));
     }
     fieldsBox.append(row(t('성함', 'Name'), textInput('name', { type: 'text', maxlength: '30', autocomplete: 'off' })));
     if (fields.includes('phone')) {
