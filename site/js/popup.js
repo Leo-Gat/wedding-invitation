@@ -4,12 +4,12 @@ import { t, onLangChange } from './i18n.js';
 
 const SUB_LABEL = {
   performance: '오후 2시 B동 1층 로비를 통해 입장',
-  exhibition: '오후 4시 ~ 6시 · B동 1층 공연장 로비',
+  exhibition: '오후 4시 ~ 5시 B동 1층 로비를 통해 입장',
 };
 
 const SUB_LABEL_EN = {
   performance: '2:00 PM. Enter through the 1F lobby of Building B',
-  exhibition: '4:00 – 6:00 PM. Building B, 1F — Theater lobby',
+  exhibition: '4:00 – 5:00 PM. Enter through the 1F lobby of Building B',
 };
 
 const submitLabel = () => t('참석 여부 보내기', 'Send RSVP');

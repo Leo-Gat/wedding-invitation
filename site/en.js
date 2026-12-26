@@ -22,7 +22,7 @@ Come whenever suits you
 and celebrate with us.`,
   'exhibition.title': 'The Wedding Exhibition',
   'exhibition.time': '4:00 – 6:00 PM',
-  'exhibition.place': 'Building B, 1F — Theater lobby',
+  'exhibition.place': 'Building B, 1F lobby',
   'exhibition.note': `The meal is served until 6 PM. Please feel free to arrive by 5 PM so you can relax and enjoy your meal.`,
 
   // 1부·2부(또는 전시) 안내 맨 아래에 한 번
@@ -45,7 +45,7 @@ and celebrate with us.`,
   'map.naver': 'NAVER Map',
   'map.tmap': 'TMAP',
   'entry.title': 'How to enter',
-  'entry.lobby': '· Please come to the 1F lobby (Theater) of Building B.',
+  'entry.lobby': 'Please come to the 1F lobby of Building B.',
   'entry.sub': '(From the parking lot or the main gate, please follow the signs to Building B.)',
   'subway.title': 'Subway',
   subway: 'Line 9, Deungchon Station, Exit 1. 5 min walk.',
