@@ -110,25 +110,27 @@ export function heldSeats(previous) {
   return previous?.attend === 'performance' ? previous.count : 0;
 }
 
-export function reasonMessageEn(reason, wave, field, previous, left = 0) {
+export function reasonMessageEn(reason, wave, field, previous, left = 0, noExhibition = false) {
   if (reason === 'network') return 'The connection is unstable. Please send it again.';
-  if (reason === 'full' && field === 'entryTime') return 'This arrival time is now full. Please choose another time.';
+  if (reason === 'full' && field === 'entryTime') return noExhibition ? 'The exhibition has just filled up.' : 'This arrival time is now full. Please choose another time.';
   if (reason === 'full' && left > heldSeats(previous)) return `Only ${left} seats are available for the performance. Please check your party size.`;
   if (reason === 'full' && previous?.attend === 'performance') {
     return `Your performance booking (party of ${previous.count}) is unchanged. No more seats can be added.`;
   }
-  if (reason === 'full' && wave === 1) return 'The performance is fully booked. Would you join us at the exhibition instead?';
+  if (reason === 'full' && wave === 1) return noExhibition ? 'The performance is fully booked.' : 'The performance is fully booked. Would you join us at the exhibition instead?';
   if (reason === 'invalid') return FIELD_MESSAGE_EN[field] || CHECK_AGAIN_EN;
   return CHECK_AGAIN_EN;
 }
 
-export function reasonMessage(reason, wave, field, previous, left = 0) {
+// noExhibition: 전시도 모두 찼으면 다른 시각이나 전시를 권하지 않는다.
+export function reasonMessage(reason, wave, field, previous, left = 0, noExhibition = false) {
   if (reason === 'network') return '연결이 잠시 불안해요. 다시 보내 주세요.';
-  if (reason === 'full' && field === 'entryTime') return '이 시각은 자리가 모두 찼어요. 다른 시각을 골라 주세요.';
+  if (reason === 'full' && field === 'entryTime') return noExhibition ? '방금 전시 자리가 모두 찼어요.' : '이 시각은 자리가 모두 찼어요. 다른 시각을 골라 주세요.';
   if (reason === 'full' && left > heldSeats(previous)) return `공연은 ${left}명까지 자리가 있어요. 인원을 다시 확인해 주세요.`;
   if (reason === 'full' && previous?.attend === 'performance') {
     return `지금 공연 인원 ${previous.count}명은 그대로예요. 더 늘릴 자리는 없어요.`;
   }
+  if (reason === 'full' && wave === 1 && noExhibition) return '공연 자리가 모두 찼어요.';
   if (reason === 'full') return wave === 1 ? '공연 자리가 모두 찼어요. 결혼전시로 함께해 주시겠어요?' : CHECK_AGAIN;
   if (reason === 'invalid') return FIELD_MESSAGE[field] || CHECK_AGAIN;
   return CHECK_AGAIN;
@@ -143,6 +145,12 @@ export function performanceClosed(status, previous) {
 export function closedTimes(status, previous) {
   const own = previous?.attend === 'exhibition' ? previous.entryTime : null;
   return (status.fullTimes ?? []).filter((time) => time !== own);
+}
+
+// 네 시각이 모두 차서 '결혼전시' 버튼을 눌리지 않게 할지. 이미 전시를 고른 손님은 고칠 수 있게 열어 둔다.
+export function exhibitionClosed(status, previous) {
+  const closed = closedTimes(status, previous);
+  return ENTRY_TIMES.every((time) => closed.includes(time));
 }
 
 // 팝업을 처음 그릴 때의 값. 지난 회신은 되살리되, 성함은 남의 이름이 적힌 것처럼 보이지 않게 늘 비워 둔다.

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ATTEND_LABEL, choicesFor, fieldsFor, toPayload, daysUntil, ddayLabel, monthGrid, reasonMessage } from '../site/js/rules.js';
+import { ATTEND_LABEL, choicesFor, fieldsFor, toPayload, daysUntil, ddayLabel, monthGrid, reasonMessage, reasonMessageEn } from '../site/js/rules.js';
 
 test('choicesFor: 1차는 정원이 차도 세 갈래(공연은 버튼만 닫힘)', () => {
   assert.deepEqual(choicesFor({ wave: 1, performanceOpen: true }), ['performance', 'exhibition', 'absent']);
@@ -90,4 +90,11 @@ test('ddayLabel: 남은 날은 D-숫자, 당일은 D-Day, 지나면 빈칸', () 
 test('reasonMessage: 전시 시각이 찼거나 공연 자리가 모자랄 때', () => {
   assert.match(reasonMessage('full', 2, 'entryTime'), /모두 찼어요/);
   assert.match(reasonMessage('full', 1, undefined, null, 1), /1명까지/);
+});
+
+test('reasonMessage: 전시까지 모두 찼으면 다른 시각이나 전시를 권하지 않음', () => {
+  assert.equal(reasonMessage('full', 2, 'entryTime', null, 0, true), '방금 전시 자리가 모두 찼어요.');
+  assert.equal(reasonMessage('full', 1, undefined, null, 0, true), '공연 자리가 모두 찼어요.');
+  assert.doesNotMatch(reasonMessageEn('full', 2, 'entryTime', null, 0, true), /another time/);
+  assert.doesNotMatch(reasonMessageEn('full', 1, undefined, null, 0, true), /exhibition/);
 });

@@ -1,5 +1,5 @@
 // 참석 팝업. 저절로 뜨지 않고 아래 '참석 여부 등록' 버튼을 눌러야만 열린다. 하객이 쓴 값은 모두 textContent·value로만 다룬다.
-import { ENTRY_TIMES, ATTEND_LABEL, ATTEND_LABEL_EN, choicesFor, performanceClosed, closedTimes, heldSeats, fieldsFor, toPayload, reasonMessage, reasonMessageEn, missingField, startForm } from './rules.js';
+import { ENTRY_TIMES, ATTEND_LABEL, ATTEND_LABEL_EN, choicesFor, performanceClosed, exhibitionClosed, closedTimes, heldSeats, fieldsFor, toPayload, reasonMessage, reasonMessageEn, missingField, startForm } from './rules.js';
 import { t, onLangChange } from './i18n.js';
 
 const SUB_LABEL = {
@@ -38,6 +38,8 @@ function respondentId() {
 // 팝업 제목 아래 안내 (12/17 의신 문구). 1차는 공연 자리가 남아 있는 동안만, 그 밖에는 2차 문구.
 const PERFORMANCE_FULL = '결혼공연이 모두 마감되었습니다.';
 const PERFORMANCE_FULL_EN = 'The performance is fully booked.';
+const EXHIBITION_FULL = '결혼전시가 모두 마감되었습니다.';
+const EXHIBITION_FULL_EN = 'The exhibition is fully booked.';
 const SUB_WAVE1 = '두 사람의 첫 장에 소중한 자리를 미리 마련해 두려 합니다.';
 const SUB_WAVE2 = '편하신 시간에 오셔서 저희의 시간을 함께 거닐어 주세요.\n오시는 시간을 미리 남겨 주시면 기쁘게 맞이하겠습니다.';
 const SUB_WAVE1_EN = 'We would love to save a special place for you.';
@@ -136,8 +138,10 @@ export function initPopup(api, initialStatus, key) {
   function render() {
     const choices = choicesFor(status);
     const noPerformance = performanceClosed(status, saved);
+    const noExhibition = exhibitionClosed(status, saved);
     const fullTimes = closedTimes(status, saved);
-    if (form.attend && (!choices.includes(form.attend) || (noPerformance && form.attend === 'performance'))) form.attend = null;
+    const closed = [...(noPerformance ? ['performance'] : []), ...(noExhibition ? ['exhibition'] : [])];
+    if (form.attend && (!choices.includes(form.attend) || closed.includes(form.attend))) form.attend = null;
     if (fullTimes.includes(form.entryTime)) form.entryTime = null;
     sub.textContent = status.wave === 1 && status.performanceOpen ? t(SUB_WAVE1, SUB_WAVE1_EN) : t(SUB_WAVE2, SUB_WAVE2_EN);
 
@@ -146,9 +150,10 @@ export function initPopup(api, initialStatus, key) {
     side.classList.add('rsvp-side');
     fieldsBox.append(side);
 
-    const attend = toggleGroup(t('참석', 'Attending'), choices.map((c) => [c, t(ATTEND_LABEL, ATTEND_LABEL_EN)[c]]), form.attend, (v) => { form.attend = v; setMessage(() => ''); render(); }, noPerformance ? ['performance'] : []);
+    const attend = toggleGroup(t('참석', 'Attending'), choices.map((c) => [c, t(ATTEND_LABEL, ATTEND_LABEL_EN)[c]]), form.attend, (v) => { form.attend = v; setMessage(() => ''); render(); }, closed);
     const attendRow = row(t('참석', 'Attending'), attend, t(SUB_LABEL, SUB_LABEL_EN)[form.attend]);
     if (noPerformance) attendRow.append(el('p', { class: 'rsvp-help' }, t(PERFORMANCE_FULL, PERFORMANCE_FULL_EN)));
+    if (noExhibition) attendRow.append(el('p', { class: 'rsvp-help' }, t(EXHIBITION_FULL, EXHIBITION_FULL_EN)));
     fieldsBox.append(attendRow);
 
     submit.hidden = !form.attend;
@@ -222,7 +227,8 @@ export function initPopup(api, initialStatus, key) {
   // 그때의 차수·지난 회신을 붙잡아 두고, 말만 나중에 고른다.
   function sayReason(reason, field, previous, left) {
     const wave = status.wave;
-    setMessage(() => t(reasonMessage, reasonMessageEn)(reason, wave, field, previous, left));
+    const noExhibition = exhibitionClosed(status, previous);
+    setMessage(() => t(reasonMessage, reasonMessageEn)(reason, wave, field, previous, left, noExhibition));
   }
 
   submit.addEventListener('click', async () => {

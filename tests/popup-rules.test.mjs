@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadGs } from './load-gs.mjs';
-import { ENTRY_TIMES, performanceClosed, closedTimes, missingField, startForm, toPayload } from '../site/js/rules.js';
+import { ENTRY_TIMES, performanceClosed, exhibitionClosed, closedTimes, missingField, startForm, toPayload } from '../site/js/rules.js';
 
 test('performanceClosed: 정원이 차면 닫히되, 이미 공연을 고른 손님에게는 열려 있음', () => {
   const full = { wave: 1, performanceOpen: false };
@@ -17,6 +17,15 @@ test('closedTimes: 찬 시각만 닫고 자기가 고른 시각은 열어 둠. �
   assert.deepEqual(closedTimes(status, null), ['16:00', '16:20']);
   assert.deepEqual(closedTimes(status, { attend: 'exhibition', entryTime: '16:20' }), ['16:00']);
   assert.deepEqual(closedTimes({ wave: 2, performanceOpen: false }, null), []);
+});
+
+test('exhibitionClosed: 네 시각이 모두 차야 닫히고, 이미 전시를 고른 손님에게는 열려 있음', () => {
+  const full = { wave: 2, performanceOpen: false, fullTimes: [...ENTRY_TIMES] };
+  assert.equal(exhibitionClosed(full, null), true);
+  assert.equal(exhibitionClosed({ ...full, wave: 1 }, { attend: 'performance', count: 2 }), true);
+  assert.equal(exhibitionClosed(full, { attend: 'exhibition', entryTime: '16:20' }), false);
+  assert.equal(exhibitionClosed({ ...full, fullTimes: ENTRY_TIMES.slice(1) }, null), false);
+  assert.equal(exhibitionClosed({ wave: 2, performanceOpen: false }, null), false);
 });
 
 test('missingField: 보내기 전에 빠진 칸을 순서대로 알려 줌', () => {
