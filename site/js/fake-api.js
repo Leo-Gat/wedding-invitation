@@ -5,10 +5,10 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 export function fakeOptionsFromSearch(search) {
   const fake = new URLSearchParams(search).get('fake');
-  return { seatsTaken: fake === 'full' ? 120 : 0, timesTaken: fake === 'full' ? { '16:20': 50 } : {}, failNext: fake === 'fail' };
+  return { seatsTaken: fake === 'full' ? 120 : 0, timesTaken: fake === 'full' ? { '16:20': 30 } : {}, failNext: fake === 'fail' };
 }
 
-export function createFakeApi({ cap = 120, timeCap = 50, seatsTaken = 0, timesTaken = {}, failNext = false, testKey = 'test', delayMs = 0 } = {}) {
+export function createFakeApi({ cap = 120, timeCap = 30, seatsTaken = 0, timesTaken = {}, failNext = false, testKey = 'test', delayMs = 0 } = {}) {
   const latest = new Map(); // respondentId → 마지막 회신
   const guestbook = [];
   let fail = failNext;
