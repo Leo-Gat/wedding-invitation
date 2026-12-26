@@ -15,7 +15,6 @@ and in the way that suits you best.`,
   'part1.place': 'Building B, B1 — Theater (enter\u00a0via\u00a01F\u00a0lobby)',
   'part1.note': `The performance runs for about 90 minutes, followed by a meal.`,
   'part2.title': 'Part 2. The Exhibition',
-  'part2.note': `The meal is served until 6 PM. Please feel free to arrive by 5 PM so you can relax and enjoy your meal.`,
 
   'exhibition.intro': `We warmly invite you
 to a small exhibition of our story.
@@ -24,7 +23,7 @@ and celebrate with us.`,
   'exhibition.title': 'The Wedding Exhibition',
   'exhibition.time': '4:00 – 6:00 PM',
   'exhibition.place': 'Building B, 1F — Theater lobby',
-  'exhibition.note': `A meal prepared with care is served until 6 PM. Please feel free to arrive by 5 PM so you can relax and enjoy your meal.`,
+  'exhibition.note': `The meal is served until 6 PM. Please feel free to arrive by 5 PM so you can relax and enjoy your meal.`,
 
   // 1부·2부(또는 전시) 안내 맨 아래에 한 번
   'rsvp.ask': 'So that we can prepare your seats and meals with care, please be sure to tell us your party size and schedule through “RSVP” below.',
