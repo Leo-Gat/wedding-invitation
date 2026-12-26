@@ -208,7 +208,7 @@ html:not([lang='en']) .entry-box .entry-sub { white-space: nowrap; letter-spacin
 .fine-note { white-space: pre-line; margin: 18px 0 0; font-size: 14px; color: var(--text-soft); line-height: 1.7; }
 
 /* 후원할 곳 */
-.donation-intro { text-wrap: balance; margin: 0 0 28px; font-size: 14px; color: var(--text-soft); line-height: 1.75; white-space: pre-line; }
+.account-intro, .donation-intro { text-wrap: balance; margin: 0 0 28px; font-size: 14px; color: var(--text-soft); line-height: 1.75; white-space: pre-line; }
 .donation-logos { display: grid; align-items: start; grid-template-columns: 1fr 1fr; gap: 14px; }
 .donation-logo { padding: 0; border: 0; background: none; }
 .donation-circle {

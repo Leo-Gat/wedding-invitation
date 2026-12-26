@@ -62,5 +62,6 @@ and celebrate with us.`,
   'donation.title': 'Sharing the Joy',
   'donation.intro': `To mark our wedding, we will donate part
 of your wedding gifts to the two organizations below.`,
+  'account.intro': 'These details are for those who are unable to attend.\nThank you for your kind understanding.',
   'account.note': 'The venue is unable to accept flower wreaths, so we kindly ask you not to send them. Your warm wishes are more than enough.',
 };
