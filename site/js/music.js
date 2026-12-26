@@ -14,6 +14,20 @@ const RECORD = `<svg class="record" viewBox="0 0 44 44" aria-hidden="true">
   <circle class="record-hole" cx="22" cy="22" r="1.7"/>
 </svg>`;
 
+// 노래를 틀어 둔 채 다른 앱이나 탭으로 나가면 멈추고, 돌아오면 이어서 튼다. 꺼 둔 노래는 건드리지 않는다.
+export function createAway(audio) {
+  let resume = false;
+  return (hidden) => {
+    if (hidden) {
+      resume = !audio.paused;
+      audio.pause();
+    } else if (resume) {
+      resume = false;
+      audio.play().catch(() => {}); // 막히면 멈춘 채로 두고, 레코드를 누르면 다시 나온다
+    }
+  };
+}
+
 export function initMusic(src = 'audio/bgm.mp3') {
   const audio = new Audio();
   audio.src = src;
@@ -37,6 +51,8 @@ export function initMusic(src = 'audio/bgm.mp3') {
   });
   audio.addEventListener('play', () => show(true));
   audio.addEventListener('pause', () => show(false));
+  const away = createAway(audio);
+  document.addEventListener('visibilitychange', () => away(document.hidden));
   onLangChange(() => show(!audio.paused));
   document.body.append(btn);
   return { audio, btn };

@@ -118,4 +118,4 @@ npm test
 - 파일: `site/audio/bgm.mp3` (96kbps로 줄인 것)
 - 곡: "Optimistic Piano and Whistle" — Sonican, Pixabay (https://pixabay.com/music/solo-piano-optimistic-piano-and-whistle-265234/)
 - 이용 조건: Pixabay Content License. 무료, 출처 표기 의무 없음. 곡 파일만 따로 나눠 주는 것은 금지라 다운로드 링크는 두지 않는다.
-- 휴대폰은 자동 재생을 막으므로, 오른쪽 위 레코드판 버튼을 눌러야 켜진다.
+- 휴대폰은 자동 재생을 막으므로, 오른쪽 위 레코드판 버튼을 눌러야 켜진다. 틀어 둔 채 다른 앱으로 나가면 멈추고, 돌아오면 이어진다.
