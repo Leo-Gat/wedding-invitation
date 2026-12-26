@@ -1,8 +1,5 @@
 // 영어 화면 문구. 한국어 원문은 index.html에 있고, data-t(글자)·data-t-label(aria-label)·data-t-alt(그림 설명)의 이름으로 짝을 찾는다.
 // 이름·장소·인사말은 config.js의 en에 있다.
-// 공연·전시 안내에 똑같이 붙는 부탁
-const RSVP_NOTE = 'So that we can prepare your seats and meals with care, please be sure to tell us your party size and schedule through “RSVP” below.';
-
 export const EN = {
   title: 'Hyunmin Lee & Euishin Kim are getting married',
   footer: 'Hyunmin Lee · Euishin Kim',
@@ -16,13 +13,9 @@ and in the way that suits you best.`,
   'part1.title': 'Part 1. The Performance',
   'part1.time': '2:00 – 3:30 PM',
   'part1.place': 'Building B, B1 — Theater (enter\u00a0via\u00a01F\u00a0lobby)',
-  'part1.note': `The performance runs for about 90 minutes, followed by a meal.
-
-${RSVP_NOTE}`,
+  'part1.note': `The performance runs for about 90 minutes, followed by a meal.`,
   'part2.title': 'Part 2. The Exhibition',
-  'part2.note': `The meal is served until 6 PM. Please feel free to arrive by 5 PM so you can relax and enjoy your meal.
-
-${RSVP_NOTE}`,
+  'part2.note': `The meal is served until 6 PM. Please feel free to arrive by 5 PM so you can relax and enjoy your meal.`,
 
   'exhibition.intro': `We warmly invite you
 to a small exhibition of our story.
@@ -31,9 +24,10 @@ and celebrate with us.`,
   'exhibition.title': 'The Wedding Exhibition',
   'exhibition.time': '4:00 – 6:00 PM',
   'exhibition.place': 'Building B, 1F — Theater lobby',
-  'exhibition.note': `A meal prepared with care is served until 6 PM. Please feel free to arrive by 5 PM so you can relax and enjoy your meal.
+  'exhibition.note': `A meal prepared with care is served until 6 PM. Please feel free to arrive by 5 PM so you can relax and enjoy your meal.`,
 
-${RSVP_NOTE}`,
+  // 1부·2부(또는 전시) 안내 맨 아래에 한 번
+  'rsvp.ask': 'So that we can prepare your seats and meals with care, please be sure to tell us your party size and schedule through “RSVP” below.',
 
   'couple.title': 'Bride & Groom',
   bride: 'Bride',

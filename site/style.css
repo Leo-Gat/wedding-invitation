@@ -61,7 +61,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .small { font-size: 14px; color: var(--text-soft); }
 .greeting { padding-top: 8px; padding-left: 18px; padding-right: 18px; } /* 셋째 줄이 좁은 폰에서도 한 줄에 들도록 */
 .greeting .body { font-family: var(--font-title); color: var(--text); line-height: 2; word-break: keep-all; font-size: 16px; letter-spacing: -0.03em; } /* '저희 결혼식은~'과 같은 글씨 */
-@media (max-width: 370px) { .greeting .body, .program-intro { font-size: 15px; } } /* 좁은 폰에서는 셋째 줄이 넘어가지 않게 한 단계만 작게 */
+@media (max-width: 370px) { .greeting .body, .program-intro, .program-ask { font-size: 15px; } } /* 좁은 폰에서는 셋째 줄이 넘어가지 않게 한 단계만 작게 */
 .gallery { padding-top: 0; }                 /* 소개에 바로 이어지는 사진 */
 .tag-mixed { letter-spacing: 0.18em; }       /* 'Wedding DATE'처럼 대소문자를 섞은 꼬리표 */
 /* 차수별로 다른 칸: 1차(공연+전시) / 2차(전시만) */
@@ -109,6 +109,7 @@ html[lang='en'] .names:not(.names-en), html:not([lang='en']) .names-en { display
 .program-info dt { color: var(--accent-dark); font-weight: 600; }
 .program-info dd { margin: 0; }
 .program-note { margin: 18px auto 0; max-width: 320px; font-size: 14px; color: var(--text-soft); line-height: 1.75; white-space: pre-line; }
+.program-ask { font-family: var(--font-title); white-space: pre-line; color: var(--text); line-height: 2; margin: 44px -10px 0; letter-spacing: -0.03em; } /* 맨 위 '저희 결혼식은~'과 같은 글씨 */
 /* 2부는 1부에 이어지는 섹션: 같은 바탕에 짧은 줄로만 나눈다 */
 .program-cont { padding-top: 0; }
 .program-cont::before { content: ''; display: block; width: 28px; height: 1px; background: var(--accent); margin: 0 auto 48px; }
@@ -199,7 +200,7 @@ html[lang='en'] .names:not(.names-en), html:not([lang='en']) .names-en { display
 .account .number { white-space: nowrap; }
 .account .who { color: var(--text-soft); font-size: 14px; }
 .copy-btn {
-  flex: none; border: 1px solid var(--line); background: var(--bg); border-radius: 8px; padding: 6px 12px; font-size: 14px;
+  flex: none; border: 0; background: var(--bg); border-radius: 8px; padding: 6px 12px; font-size: 14px;
 }
 
 .fine-note { margin: 18px 0 0; font-size: 14px; color: var(--text-soft); line-height: 1.7; }
@@ -325,7 +326,8 @@ html[lang='en'] .names:not(.names-en), html:not([lang='en']) .names-en { display
 .lang-btn::after { content: ''; position: absolute; inset: -5px; border-radius: 50%; }
 
 /* 영어 화면: 낱말이 길어 칸 너비와 글자 사이만 조금 고친다 */
-html[lang='en'] .greeting .body, html[lang='en'] .program-intro { letter-spacing: 0; }
+html[lang='en'] .greeting .body, html[lang='en'] .program-intro, html[lang='en'] .program-ask { letter-spacing: 0; }
+html[lang='en'] .program-ask { text-wrap: balance; }
 html[lang='en'] .program-note { text-wrap: balance; }
 html[lang='en'] .program-info div { grid-template-columns: 52px 1fr; }
 html[lang='en'] .venue-address { font-size: 14px; }
