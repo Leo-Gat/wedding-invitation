@@ -2,7 +2,7 @@
 // Apps Script와 Node 테스트(vm) 양쪽에서 돌도록 모듈 문법을 쓰지 않고, 상수는 var로 둔다.
 
 var CAP = 120; // 공연 정원(본인 포함 인원의 합, 신랑신부 제외)
-var TIME_CAP = 40; // 전시 입장 시각마다의 정원(등록 1건을 1명으로 센다)
+var TIME_CAP = 50; // 전시 입장 시각마다의 정원(등록 1건을 1명으로 센다)
 var ENTRY_TIMES = ['16:00', '16:20', '16:40', '17:00']; // 전시 입장 시각
 var ATTENDS = ['performance', 'exhibition', 'absent'];
 var SIDES = ['groom', 'bride'];
