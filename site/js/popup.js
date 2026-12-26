@@ -164,7 +164,7 @@ export function initPopup(api, initialStatus, key) {
     let mealInput = null;
     if (fields.includes('count')) {
       // 좌석 수(공연 120명)를 세는 인원. 식사 인원은 따로 고치기 전까지 이 숫자를 따라간다.
-      const label = t('참석 인원', 'Guests');
+      const label = t('좌석', 'Seats');
       const { box, input } = countInput('count', label, 'rsvp-count');
       let before = String(form.count);
       input.addEventListener('input', () => {
