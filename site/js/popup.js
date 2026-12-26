@@ -35,15 +35,11 @@ function respondentId() {
   return id;
 }
 
-// 팝업 제목 아래 안내 (12/17 의신 문구). 1차는 공연 자리가 남아 있는 동안만, 그 밖에는 2차 문구.
+// 정원이 찼을 때 참석 버튼 아래에 나오는 안내
 const PERFORMANCE_FULL = '결혼공연이 모두 마감되었습니다.';
 const PERFORMANCE_FULL_EN = 'The performance is fully booked.';
 const EXHIBITION_FULL = '결혼전시가 모두 마감되었습니다.';
 const EXHIBITION_FULL_EN = 'The exhibition is fully booked.';
-const SUB_WAVE1 = '두 사람의 첫 장에 소중한 자리를 미리 마련해 두려 합니다.';
-const SUB_WAVE2 = '편하신 시간에 오셔서 저희의 시간을 함께 거닐어 주세요.\n오시는 시간을 미리 남겨 주시면 기쁘게 맞이하겠습니다.';
-const SUB_WAVE1_EN = 'We would love to save a special place for you.';
-const SUB_WAVE2_EN = 'Come at a time that suits you and share the day with us.\nLet us know when to expect you.';
 
 export function initPopup(api, initialStatus, key) {
   let status = initialStatus;
@@ -56,14 +52,13 @@ export function initPopup(api, initialStatus, key) {
   const overlay = el('div', { class: 'rsvp-overlay', hidden: '' });
   const sheet = el('div', { class: 'rsvp-sheet', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'rsvp-title' });
   const close = el('button', { class: 'rsvp-close', type: 'button', 'aria-label': '' }, '×');
-  const sub = el('p', { class: 'rsvp-sub' });
   const title = el('h2', { class: 'rsvp-title', id: 'rsvp-title' });
   const fieldsBox = el('div', { class: 'rsvp-fields' });
   const message = el('p', { class: 'rsvp-message', role: 'alert' });
   const submit = el('button', { class: 'rsvp-submit', type: 'button' });
-  // 안내와 칸만 스크롤하고, 제목·닫기와 보내기 버튼은 늘 제자리에 둔다.
+  // 칸만 스크롤하고, 제목·닫기와 보내기 버튼은 늘 제자리에 둔다.
   const scroll = el('div', { class: 'rsvp-scroll' });
-  scroll.append(sub, fieldsBox);
+  scroll.append(fieldsBox);
   const foot = el('div', { class: 'rsvp-foot' });
   foot.append(message, submit);
   sheet.append(title, close, scroll, foot);
@@ -143,7 +138,6 @@ export function initPopup(api, initialStatus, key) {
     const closed = [...(noPerformance ? ['performance'] : []), ...(noExhibition ? ['exhibition'] : [])];
     if (form.attend && (!choices.includes(form.attend) || closed.includes(form.attend))) form.attend = null;
     if (fullTimes.includes(form.entryTime)) form.entryTime = null;
-    sub.textContent = status.wave === 1 && status.performanceOpen ? t(SUB_WAVE1, SUB_WAVE1_EN) : t(SUB_WAVE2, SUB_WAVE2_EN);
 
     fieldsBox.replaceChildren();
     const side = toggleGroup(t('측', 'Side'), [['bride', t('신부측', 'Bride’s side')], ['groom', t('신랑측', 'Groom’s side')]], form.side, (v) => { form.side = v; render(); });

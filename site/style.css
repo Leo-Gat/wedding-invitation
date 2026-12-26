@@ -245,7 +245,7 @@ html[lang='en'] .names:not(.names-en), html:not([lang='en']) .names-en { display
 }
 .rsvp-overlay[hidden] { display: none; }
 .rsvp-sheet {
-  /* 무엇을 골라도 높이는 같다. 불참석이 꼭 맞게 들어가고, 칸이 더 많은 공연·전시는 안에서 스크롤한다 */
+  /* 무엇을 골라도 높이는 같다. 불참석이 넉넉히 들어가고, 칸이 더 많은 공연·전시는 안에서 스크롤한다 */
   position: relative; width: 100%; max-width: var(--page-width); height: min(calc(540px + env(safe-area-inset-bottom)), 92vh);
   display: flex; flex-direction: column; overflow: hidden;
   background: var(--bg); border-radius: 18px 18px 0 0;
@@ -260,8 +260,7 @@ html[lang='en'] .names:not(.names-en), html:not([lang='en']) .names-en { display
   .rsvp-sheet { border-radius: 18px; }
 }
 .rsvp-close { position: absolute; z-index: 1; top: 12px; right: 10px; background: none; border: 0; font-size: 30px; line-height: 1; color: var(--text); padding: 6px 10px; }
-.rsvp-title { font-family: var(--font-title); font-size: 22px; margin: 0; padding: 26px 20px 6px; }
-.rsvp-sub { margin: 0 0 18px; font-size: 14px; line-height: 1.7; color: var(--text-soft); white-space: pre-line; word-break: keep-all; }
+.rsvp-title { font-family: var(--font-title); font-size: 22px; margin: 0; padding: 26px 20px 18px; }
 .rsvp-fields { text-align: left; }
 .rsvp-side { padding-bottom: 12px; margin-bottom: 6px; border-bottom: 1px dashed var(--line); }
 .rsvp-side button { padding: 12px 0; font-size: 16px; }
@@ -299,10 +298,11 @@ html[lang='en'] .names:not(.names-en), html:not([lang='en']) .names-en { display
 
 /* 배경 음악 버튼(오른쪽 위). 검은 레코드판 모양이고, 켜져 있으면 돌아간다(아래 '움직임') */
 .music-btn {
-  position: fixed; top: calc(14px + env(safe-area-inset-top)); right: max(14px, calc(50% - var(--page-width) / 2 + 14px)); z-index: 30;
-  width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%;
+  position: fixed; top: calc(19px + env(safe-area-inset-top)); right: max(16px, calc(50% - var(--page-width) / 2 + 16px)); z-index: 30;
+  width: 34px; height: 34px; /* 왼쪽 위 EN 버튼과 같은 크기 */ padding: 0; border: 0; border-radius: 50%;
   background: var(--bg); box-shadow: 0 1px 5px rgba(61, 52, 44, 0.35);
 }
+.music-btn::before { content: ''; position: absolute; inset: -5px; border-radius: 50%; } /* 누르는 자리는 44px 그대로 */
 .music-btn .record { display: block; width: 100%; height: 100%; }
 .record-disc { fill: #1b1918; }
 .record-shine { fill: #fff; opacity: 0.26; }
@@ -312,7 +312,7 @@ html[lang='en'] .names:not(.names-en), html:not([lang='en']) .names-en { display
 .record-hole { fill: #f8f6f0; }
 /* 꺼져 있을 때: 살짝 옅은 레코드판에 빗금 */
 .music-btn:not(.playing) .record { opacity: 0.8; }
-.music-btn:not(.playing)::after { content: ''; position: absolute; left: 5px; top: 21px; width: 34px; height: 2px; border-radius: 1px; background: #f8f6f0; box-shadow: 0 0 0 1px #1b1918; transform: rotate(-45deg); }
+.music-btn:not(.playing)::after { content: ''; position: absolute; left: 4px; top: 16px; width: 26px; height: 2px; border-radius: 1px; background: #f8f6f0; box-shadow: 0 0 0 1px #1b1918; transform: rotate(-45deg); }
 
 /* 한국어·영어 버튼(왼쪽 위). 음악 버튼과 가운데 높이를 맞춘다. 참석 팝업이 열려 있어도 누를 수 있게 그보다 위에 둔다 */
 .lang-btn {
